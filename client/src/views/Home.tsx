@@ -1,43 +1,183 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import AnimeCarousel from "../components/AnimeCarousel";
 import {Anime} from "../types/anime";
+import "../styles/Home.css";
 
 function Home(){
     const hasFetched = useRef(false);
     const [popular, setPopular] = useState<Anime[]>([]);
     const [season, setSeason] = useState<Anime[]>([]);
     const [upcoming, setUpcoming] = useState<Anime[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState("");
     
     useEffect(() => {
-         if (hasFetched.current) return;
+        if (hasFetched.current) return;
         hasFetched.current = true;
         
         const fetchAnimeData = async () => {
             try {
-                const popularRes = await fetch('http://localhost:5000/api/popular');
-                const popularData = await popularRes.json();
+                setIsLoading(true);
+                setError("");
+
+                const [popularRes, seasonRes, upcomingRes] = await Promise.allSettled([
+                    fetch('http://localhost:5000/api/popular'),
+                    fetch('http://localhost:5000/api/season'),
+                    fetch('http://localhost:5000/api/upcoming')
+                ]);
+
+                const responses = [popularRes, seasonRes, upcomingRes];
+                const hasAnySuccess = responses.some(
+                    (result) => result.status === "fulfilled" && result.value.ok
+                );
+
+                if (!hasAnySuccess) {
+                    throw new Error("No se pudo cargar el catalogo.");
+                }
+
+                const [popularData, seasonData, upcomingData] = await Promise.all([
+                    popularRes.status === "fulfilled" && popularRes.value.ok ? popularRes.value.json() : Promise.resolve([]),
+                    seasonRes.status === "fulfilled" && seasonRes.value.ok ? seasonRes.value.json() : Promise.resolve([]),
+                    upcomingRes.status === "fulfilled" && upcomingRes.value.ok ? upcomingRes.value.json() : Promise.resolve([])
+                ]);
+
                 setPopular(popularData);
-
-                const seasonRes = await fetch('http://localhost:5000/api/season');
-                const seasonData = await seasonRes.json();
                 setSeason(seasonData);
-
-                const upcomingRes = await fetch('http://localhost:5000/api/upcoming');
-                const upcomingData = await upcomingRes.json();
                 setUpcoming(upcomingData);
+
+                const failedSections = [
+                    popularRes.status !== "fulfilled" || !popularRes.value.ok ? "popular" : null,
+                    seasonRes.status !== "fulfilled" || !seasonRes.value.ok ? "season" : null,
+                    upcomingRes.status !== "fulfilled" || !upcomingRes.value.ok ? "upcoming" : null
+                ].filter(Boolean);
+
+                if (failedSections.length > 0) {
+                    setError(`Algunas secciones no cargaron a tiempo: ${failedSections.join(", ")}.`);
+                }
             } catch (err) {
                 console.error('Error fetching anime: ', err);
+                setError("No pudimos cargar el catalogo en este momento.");
+            } finally {
+                setIsLoading(false);
             }
         };
+
         fetchAnimeData();
     }, []);
 
+    const featuredAnime = useMemo(() => popular[0] || season[0] || upcoming[0], [popular, season, upcoming]);
+    const featuredCount = popular.length + season.length + upcoming.length;
+
+    if (isLoading) {
+        return (
+            <main className="home-page">
+                <section className="home-hero home-hero-skeleton">
+                    <div className="hero-copy">
+                        <div className="skeleton-line skeleton-pill"></div>
+                        <div className="skeleton-line skeleton-title"></div>
+                        <div className="skeleton-line skeleton-title short"></div>
+                        <div className="skeleton-line skeleton-text"></div>
+                        <div className="skeleton-line skeleton-text short"></div>
+                    </div>
+                    <div className="hero-panel-skeleton"></div>
+                </section>
+                <section className="home-section-shell">
+                    <div className="carousel-skeleton-grid">
+                        {Array.from({ length: 5 }).map((_, index) => (
+                            <div key={index} className="carousel-skeleton-card"></div>
+                        ))}
+                    </div>
+                </section>
+            </main>
+        );
+    }
+
+    if (error && featuredCount === 0) {
+        return (
+            <main className="home-page">
+                <section className="home-hero compact">
+                    <div className="hero-copy">
+                        <span className="hero-eyebrow">Catalog unavailable</span>
+                        <h1>La portada necesita datos antes de poder lucirse.</h1>
+                        <p>{error}</p>
+                    </div>
+                    <div className="status-card error">
+                        <span className="status-label">Error de carga</span>
+                        <strong>Revisa que el backend este corriendo en `http://localhost:5000`.</strong>
+                    </div>
+                </section>
+            </main>
+        );
+    }
+
     return (
-        <div>
-            <AnimeCarousel title={"{Most Popular}"} animeList={popular}/>
-            <AnimeCarousel title={"{Seasonal Anime}"} animeList={season}/>
-            <AnimeCarousel title={"{Upcoming Anime}"} animeList={upcoming}/>
-        </div>
+        <main className="home-page">
+            <section className="home-hero">
+                <div className="hero-copy">
+                    <span className="hero-eyebrow">Curated anime catalog</span>
+                    <h1>Encuentra estrenos, favoritos y series con una portada que por fin tiene presencia.</h1>
+                    <p>
+                        Explora selecciones populares, lo mejor de la temporada y los proximos lanzamientos
+                        desde una interfaz mas clara, mas ligera y mucho mas facil de recorrer.
+                    </p>
+                    <div className="hero-stats">
+                        <div className="status-card">
+                            <span className="status-label">Disponible ahora</span>
+                            <strong>{featuredCount} titulos cargados</strong>
+                        </div>
+                        <div className="status-card muted">
+                            <span className="status-label">Seccion destacada</span>
+                            <strong>{featuredAnime?.title || "Catalogo principal"}</strong>
+                        </div>
+                    </div>
+                    {error ? (
+                        <div className="status-card warning">
+                            <span className="status-label">Carga parcial</span>
+                            <strong>{error}</strong>
+                        </div>
+                    ) : null}
+                </div>
+                <div className="hero-panel">
+                    {featuredAnime ? (
+                        <>
+                            <img src={featuredAnime.image} alt={featuredAnime.title} className="hero-artwork" />
+                            <div className="hero-panel-overlay"></div>
+                            <div className="hero-feature-card">
+                                <span className="feature-kicker">Featured now</span>
+                                <h2>{featuredAnime.title}</h2>
+                                <p>
+                                    {featuredAnime.synopsis?.slice(0, 180) || "Una seleccion destacada para empezar tu siguiente maraton."}
+                                </p>
+                            </div>
+                        </>
+                    ) : (
+                        <div className="hero-feature-card fallback">
+                            <span className="feature-kicker">Catalog empty</span>
+                            <h2>Aun no hay animes para mostrar.</h2>
+                            <p>Cuando lleguen datos del backend, la portada mostrara aqui la serie principal.</p>
+                        </div>
+                    )}
+                </div>
+            </section>
+
+            <section className="home-section-shell">
+                <AnimeCarousel
+                    title="Popular ahora"
+                    description="Series que estan concentrando la atencion del catalogo."
+                    animeList={popular}
+                />
+                <AnimeCarousel
+                    title="Temporada en curso"
+                    description="Lo que esta saliendo esta semana y vale la pena seguir."
+                    animeList={season}
+                />
+                <AnimeCarousel
+                    title="Proximamente"
+                    description="Lanzamientos que conviene tener en el radar."
+                    animeList={upcoming}
+                />
+            </section>
+        </main>
     )
 }
 

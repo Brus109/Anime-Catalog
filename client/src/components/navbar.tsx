@@ -1,39 +1,202 @@
-import react from 'react';
+import { useEffect, useRef, useState } from 'react';
 import '../styles/navbar.css';
 import logo from '../assets/logo.png';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBookBookmark, faBookmark, faStar } from '@fortawesome/free-solid-svg-icons';
+import { faBookmark, faCircleUser, faMagnifyingGlass, faRightFromBracket, faStar } from '@fortawesome/free-solid-svg-icons';
+import { Link, useNavigate } from "react-router-dom";
+import { Anime } from '../types/anime';
+import { clearStoredAuthUser, getStoredAuthUser, StoredAuthUser, subscribeToAuthChanges } from '../utils/authStorage';
 
 const Navbar = () => {
+    const navigate = useNavigate();
+    const [query, setQuery] = useState('');
+    const [results, setResults] = useState<Anime[]>([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const [isOpen, setIsOpen] = useState(false);
+    const [error, setError] = useState('');
+    const [authUser, setAuthUser] = useState<StoredAuthUser | null>(() => getStoredAuthUser());
+    const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+    const searchRef = useRef<HTMLDivElement | null>(null);
+    const accountMenuRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        if (!query.trim()) {
+            setResults([]);
+            setIsOpen(false);
+            setError('');
+            return;
+        }
+
+        const controller = new AbortController();
+        const timeoutId = window.setTimeout(async () => {
+            try {
+                setIsLoading(true);
+                setError('');
+
+                const res = await fetch(`http://localhost:5000/api/search?q=${encodeURIComponent(query)}`, {
+                    signal: controller.signal
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    throw new Error(data.error || 'No pudimos buscar animes.');
+                }
+
+                setResults(Array.isArray(data) ? data : []);
+                setIsOpen(true);
+            } catch (err) {
+                if ((err as Error).name === 'AbortError') {
+                    return;
+                }
+
+                setResults([]);
+                setIsOpen(true);
+                setError(err instanceof Error ? err.message : 'No pudimos buscar animes.');
+            } finally {
+                setIsLoading(false);
+            }
+        }, 260);
+
+        return () => {
+            controller.abort();
+            window.clearTimeout(timeoutId);
+        };
+    }, [query]);
+
+    useEffect(() => {
+        const handleOutsideClick = (event: MouseEvent) => {
+            if (!searchRef.current?.contains(event.target as Node)) {
+                setIsOpen(false);
+            }
+
+            if (!accountMenuRef.current?.contains(event.target as Node)) {
+                setIsAccountMenuOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleOutsideClick);
+        return () => document.removeEventListener('mousedown', handleOutsideClick);
+    }, []);
+
+    useEffect(() => {
+        return subscribeToAuthChanges(() => {
+            setAuthUser(getStoredAuthUser());
+        });
+    }, []);
+
+    const handleSelectAnime = (animeId: number) => {
+        setQuery('');
+        setResults([]);
+        setIsOpen(false);
+        navigate(`/anime/${animeId}`);
+    };
+
+    const handleLogout = () => {
+        clearStoredAuthUser();
+        setIsAccountMenuOpen(false);
+        navigate("/");
+    };
+
+    const userLabel = authUser?.email?.split("@")[0] || "Cuenta";
+
     return (
         <nav className='navbar'>
-            <nav className='navbar-left'>
-                <a href="/" className="logo">
+            <div className='navbar-left'>
+                <Link to="/" className="logo">
                     <img src={logo} alt="AnimeRep" />
-                    <span className="logo-text">{"{AnimeRep}"}</span>
-                </a>
-            </nav>
-            <nav className='navbar-right'>
+                    <div className="logo-block">
+                        <span className="logo-text">AnimeRep</span>
+                        <span className="logo-subtitle">anime picks worth opening</span>
+                    </div>
+                </Link>
+            </div>
+            <div className='navbar-right'>
                 <ul className='nav-links'>
                     <li>
+                        <div className='search-shell' ref={searchRef}>
                         <div className='search-container'>
-                            <input type="text" placeholder='search...' className='search-input'/>
+                            <FontAwesomeIcon icon={faMagnifyingGlass} className="search-icon" />
+                            <input
+                                type="text"
+                                placeholder='Busca por titulo o temporada'
+                                className='search-input'
+                                value={query}
+                                onChange={(event) => setQuery(event.target.value)}
+                                onFocus={() => {
+                                    if (query.trim()) {
+                                        setIsOpen(true);
+                                    }
+                                }}
+                            />
+                        </div>
+                        {isOpen ? (
+                            <div className="search-dropdown">
+                                {isLoading ? <div className="search-state">Buscando...</div> : null}
+                                {!isLoading && error ? <div className="search-state error">{error}</div> : null}
+                                {!isLoading && !error && results.length === 0 ? (
+                                    <div className="search-state">No encontramos resultados.</div>
+                                ) : null}
+                                {!isLoading && !error && results.length > 0 ? (
+                                    <ul className="search-results">
+                                        {results.map((anime) => (
+                                            <li key={anime.id}>
+                                                <button
+                                                    type="button"
+                                                    className="search-result"
+                                                    onClick={() => handleSelectAnime(anime.id)}
+                                                >
+                                                    <img src={anime.image} alt={anime.title} className="search-result-image" />
+                                                    <span className="search-result-copy">
+                                                        <strong>{anime.title}</strong>
+                                                    </span>
+                                                </button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : null}
+                            </div>
+                        ) : null}
                         </div>
                     </li>
-                    <li>
+                    <li className="nav-item muted">
                         <FontAwesomeIcon icon={faBookmark}/>
-                        <a href="">Watchlist</a>
+                        <span>Watchlist</span>
                     </li>
-                    <li>
+                    <li className="nav-item muted">
                         <FontAwesomeIcon icon={faStar} />
-                        <a href="">Recommendations</a>
+                        <span>Recommendations</span>
                     </li>
                     <li>
-                        <a className='SignIn' href="">Sign In</a>
+                        {authUser ? (
+                            <div className="account-shell" ref={accountMenuRef}>
+                                <button
+                                    type="button"
+                                    className="account-trigger"
+                                    onClick={() => setIsAccountMenuOpen((current) => !current)}
+                                >
+                                    <FontAwesomeIcon icon={faCircleUser} />
+                                    <span>{userLabel}</span>
+                                </button>
+                                {isAccountMenuOpen ? (
+                                    <div className="account-menu">
+                                        <div className="account-summary">
+                                            <strong>{userLabel}</strong>
+                                            <span>{authUser.email}</span>
+                                        </div>
+                                        <button type="button" className="account-action" onClick={handleLogout}>
+                                            <FontAwesomeIcon icon={faRightFromBracket} />
+                                            <span>Cerrar sesion</span>
+                                        </button>
+                                    </div>
+                                ) : null}
+                            </div>
+                        ) : (
+                            <Link to="/auth/signin" className="SignIn">Sign In</Link>
+                        )}
                     </li>
                 </ul>
                 
-            </nav>
+            </div>
         </nav>
     );
 };

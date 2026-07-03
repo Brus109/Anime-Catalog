@@ -1,0 +1,264 @@
+.AuthPage {
+    min-height: calc(100dvh - 88px);
+    padding: 1.5rem 0 4rem;
+}
+
+.AuthShell {
+    width: min(1180px, calc(100% - 2rem));
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
+    gap: 1.5rem;
+    align-items: stretch;
+}
+
+.AuthShell.reverse {
+    grid-template-columns: minmax(320px, 0.95fr) minmax(0, 1.05fr);
+}
+
+.AuthIntroPanel,
+.AuthContainer {
+    border-radius: 36px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.18);
+}
+
+.AuthIntroPanel {
+    background:
+        radial-gradient(circle at top left, rgba(45, 212, 191, 0.18), transparent 34%),
+        linear-gradient(160deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.88));
+    padding: clamp(2rem, 5vw, 4rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.AuthEyebrow,
+.AuthLabel,
+.AuthBadge {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.72rem;
+    color: #9dd9d2;
+}
+
+.AuthIntroPanel h1 {
+    margin: 1rem 0;
+    max-width: 12ch;
+    font-size: clamp(2.5rem, 6vw, 5.2rem);
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    color: #f8fafc;
+}
+
+.AuthIntroPanel p {
+    margin: 0;
+    max-width: 56ch;
+    line-height: 1.75;
+    color: rgba(226, 232, 240, 0.82);
+}
+
+.AuthHighlights {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.AuthHighlightCard {
+    padding: 1.15rem;
+    border-radius: 24px;
+    background: rgba(15, 23, 42, 0.42);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    backdrop-filter: blur(14px);
+}
+
+.AuthHighlightCard strong {
+    display: block;
+    margin-top: 0.5rem;
+    line-height: 1.5;
+    color: #f8fafc;
+}
+
+.AuthContainer {
+    background: rgba(10, 15, 27, 0.84);
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    backdrop-filter: blur(20px);
+}
+
+.AuthHeader h2 {
+    margin: 0.85rem 0 0.5rem;
+    font-size: clamp(1.9rem, 4vw, 2.8rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: #f8fafc;
+}
+
+.AuthHeader p {
+    margin: 0;
+    color: rgba(226, 232, 240, 0.75);
+    line-height: 1.65;
+}
+
+.AuthForm {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1.75rem;
+}
+
+.FieldBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.FieldBlock span {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #e2e8f0;
+}
+
+.FieldBlock input {
+    min-height: 54px;
+    border-radius: 18px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: rgba(15, 23, 42, 0.7);
+    color: #f8fafc;
+    padding: 0 1rem;
+    font-size: 1rem;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.PasswordField {
+    position: relative;
+}
+
+.PasswordField input {
+    width: 100%;
+    padding-right: 6.5rem;
+}
+
+.PasswordToggle {
+    position: absolute;
+    top: 50%;
+    right: 0.85rem;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #7dd3c7;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0.2rem 0.35rem;
+}
+
+.PasswordToggle:hover {
+    color: #99f6e4;
+}
+
+.FieldBlock input::placeholder {
+    color: rgba(226, 232, 240, 0.45);
+}
+
+.FieldBlock input:focus {
+    outline: none;
+    border-color: rgba(45, 212, 191, 0.65);
+    box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.12);
+}
+
+.FieldBlock small {
+    color: rgba(191, 219, 254, 0.68);
+    line-height: 1.45;
+}
+
+.PrimaryButton {
+    min-height: 54px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #2dd4bf, #0f766e);
+    color: #f8fafc;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+    box-shadow: 0 16px 30px rgba(13, 148, 136, 0.24);
+}
+
+.PrimaryButton:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 20px 38px rgba(13, 148, 136, 0.32);
+}
+
+.PrimaryButton:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+.PrimaryButton:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.AuthMessage {
+    margin: 0;
+    padding: 0.9rem 1rem;
+    border-radius: 18px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.AuthMessage.error {
+    background: rgba(127, 29, 29, 0.36);
+    border: 1px solid rgba(248, 113, 113, 0.18);
+    color: #fecaca;
+}
+
+.AuthMessage.success {
+    background: rgba(6, 95, 70, 0.32);
+    border: 1px solid rgba(45, 212, 191, 0.18);
+    color: #ccfbf1;
+}
+
+.AuthFooter {
+    margin-top: 1.5rem;
+    color: rgba(226, 232, 240, 0.82);
+}
+
+.AuthLink {
+    color: #7dd3c7;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.AuthLink:hover {
+    color: #99f6e4;
+}
+
+@media (max-width: 960px) {
+    .AuthShell,
+    .AuthShell.reverse {
+        grid-template-columns: 1fr;
+    }
+
+    .AuthIntroPanel h1 {
+        max-width: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .AuthPage {
+        padding-top: 1rem;
+    }
+
+    .AuthShell {
+        width: min(100% - 1rem, 1180px);
+    }
+
+    .AuthIntroPanel,
+    .AuthContainer {
+        border-radius: 28px;
+    }
+
+    .AuthHighlights {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,19 +1,65 @@
 .carousel-section{
-    width: 90%;
-    margin: 2rem auto;
+    margin: 0 auto 2.75rem;
+}
+
+.carousel-header{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 360px);
+    gap: 1rem;
+    align-items: end;
+    margin-bottom: 1rem;
+}
+
+.carousel-kicker{
+    display: inline-block;
+    margin-bottom: 0.45rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.72rem;
+    color: #7dd3c7;
+}
+
+.carousel-header h2{
+    margin: 0;
+    font-size: clamp(1.9rem, 4vw, 2.8rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: #eff6ff;
+}
+
+.carousel-header p{
+    margin: 0;
+    color: rgba(226, 232, 240, 0.78);
+    line-height: 1.65;
+}
+
+.carousel-empty-state{
+    padding: 1.5rem;
+    border-radius: 28px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: rgba(15, 23, 42, 0.38);
+    color: #e2e8f0;
+}
+
+.carousel-empty-state strong{
+    display: block;
+    margin-bottom: 0.45rem;
 }
 
 .slideCard{
     position: relative;
     overflow: hidden;
-    border-radius: 12px;
-    height: 350px; 
+    border-radius: 28px;
+    height: 380px; 
     display: block;
-    transition: transform 0.5s ease;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .slideCard:hover {
-  transform: translateY(-10px);
+  transform: translateY(-6px);
+  box-shadow: 0 28px 55px rgba(15, 23, 42, 0.28);
 }
 
 .imageWrapper {
@@ -23,7 +69,7 @@
 
 .slideCard img{
     width: 100%;
-    height: 400px;
+    height: 100%;
     object-fit: cover;
     display: block;
     transition: transform 0.4s ease;
@@ -38,27 +84,62 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  height: 40%;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
-  border-bottom-left-radius: 12px;
-  border-bottom-right-radius: 12px;
+  height: 78%;
+  background: linear-gradient(to top, rgba(2, 6, 23, 0.92), rgba(2, 6, 23, 0.2), transparent);
   pointer-events: none;
 }
 
-.imageWrapper h3 {
+.cardMeta {
   position: absolute;
-  bottom: 1rem;
-  left: 1rem;
-  color: white;
-  font-size: 1.2rem;
-  font-weight: bold;
+  inset: auto 1rem 1rem 1rem;
   z-index: 2;
-  opacity: 0;
-  transform: translateY(20px);
-  transition: all 0.4s ease;
+  color: white;
+  transform: translateY(18px);
+  opacity: 0.96;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.slideCard:hover h3 {
-  opacity: 1;
+.slideCard:hover .cardMeta {
   transform: translateY(0);
+}
+
+.cardTag{
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #bfdbfe;
+}
+
+.cardMeta h3 {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 1.3rem;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.cardMeta p {
+  margin: 0;
+  color: rgba(226, 232, 240, 0.78);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 780px) {
+  .carousel-header{
+    grid-template-columns: 1fr;
+  }
+
+  .slideCard{
+    height: 340px;
+  }
 }

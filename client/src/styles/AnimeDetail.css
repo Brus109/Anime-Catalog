@@ -1,0 +1,266 @@
+.anime-detail-page {
+    min-height: calc(100dvh - 88px);
+    padding: 1.5rem 0 4rem;
+}
+
+.anime-detail-shell {
+    width: min(1180px, calc(100% - 2rem));
+    margin: 0 auto;
+}
+
+.detail-hero,
+.detail-panel,
+.detail-fact-card,
+.detail-poster-frame,
+.anime-detail-error {
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.18);
+}
+
+.detail-hero {
+    display: grid;
+    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border-radius: 36px;
+    background:
+        radial-gradient(circle at top left, rgba(45, 212, 191, 0.16), transparent 32%),
+        linear-gradient(160deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.88));
+}
+
+.detail-poster-column {
+    display: flex;
+}
+
+.detail-poster-frame {
+    width: 100%;
+    border-radius: 30px;
+    overflow: hidden;
+    background: rgba(15, 23, 42, 0.7);
+}
+
+.detail-poster {
+    width: 100%;
+    height: 100%;
+    min-height: 480px;
+    object-fit: cover;
+    display: block;
+}
+
+.detail-copy-column {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.detail-eyebrow,
+.detail-section-label,
+.detail-fact-card span {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.72rem;
+    color: #9dd9d2;
+}
+
+.detail-title {
+    margin: 0.9rem 0 0.5rem;
+    max-width: 10ch;
+    font-size: clamp(2.8rem, 6vw, 5.4rem);
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    color: #f8fafc;
+}
+
+.detail-subtitle {
+    margin: 0;
+    color: rgba(191, 219, 254, 0.78);
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
+
+.detail-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 1.5rem 0 1.25rem;
+}
+
+.detail-chip,
+.detail-tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 0.9rem;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
+}
+
+.detail-chip.muted {
+    color: #bfdbfe;
+}
+
+.detail-synopsis-lead {
+    margin: 0;
+    max-width: 62ch;
+    color: rgba(226, 232, 240, 0.84);
+    line-height: 1.8;
+    font-size: 1rem;
+}
+
+.detail-fact-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.detail-fact-card {
+    border-radius: 24px;
+    padding: 1rem 1.1rem;
+    background: rgba(15, 23, 42, 0.44);
+}
+
+.detail-fact-card strong {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    line-height: 1.45;
+    color: #f8fafc;
+}
+
+.detail-content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.detail-panel {
+    border-radius: 32px;
+    padding: 1.5rem;
+    background: rgba(10, 15, 27, 0.82);
+    backdrop-filter: blur(16px);
+}
+
+.detail-panel h2 {
+    margin: 0.85rem 0 1rem;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    color: #f8fafc;
+}
+
+.detail-panel p {
+    margin: 0;
+    color: rgba(226, 232, 240, 0.82);
+    line-height: 1.85;
+}
+
+.detail-sidebar {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.detail-list {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0;
+    display: grid;
+    gap: 1rem;
+}
+
+.detail-list li {
+    display: grid;
+    gap: 0.35rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.detail-list li:first-child {
+    padding-top: 0;
+    border-top: none;
+}
+
+.detail-list span {
+    color: rgba(191, 219, 254, 0.72);
+    font-size: 0.9rem;
+}
+
+.detail-list strong {
+    color: #f8fafc;
+    line-height: 1.55;
+}
+
+.detail-tag-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.detail-empty-copy {
+    color: rgba(226, 232, 240, 0.7);
+}
+
+.anime-detail-error {
+    border-radius: 36px;
+    padding: 2rem;
+    background:
+        radial-gradient(circle at top left, rgba(248, 113, 113, 0.14), transparent 30%),
+        linear-gradient(160deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.88));
+}
+
+.anime-detail-error h1 {
+    margin: 0.9rem 0 0.75rem;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: #f8fafc;
+}
+
+.anime-detail-error p {
+    margin: 0;
+    color: rgba(226, 232, 240, 0.82);
+    line-height: 1.75;
+}
+
+@media (max-width: 960px) {
+    .detail-hero,
+    .detail-content-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-title {
+        max-width: none;
+    }
+
+    .detail-fact-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .anime-detail-page {
+        padding-top: 1rem;
+    }
+
+    .anime-detail-shell {
+        width: min(100% - 1rem, 1180px);
+    }
+
+    .detail-hero,
+    .detail-panel,
+    .anime-detail-error {
+        border-radius: 28px;
+    }
+
+    .detail-poster {
+        min-height: 360px;
+    }
+
+    .detail-fact-grid {
+        grid-template-columns: 1fr;
+    }
+}

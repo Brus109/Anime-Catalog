@@ -1,12 +1,20 @@
 import {Request, Response } from 'express';
-import {  fetchPopularAnime, fetchSeasonAnime, fetchUpcomingAnime, fetchAnimeById } from '../services/jikanService';
+import { fetchPopularAnime, fetchSeasonAnime, fetchUpcomingAnime, fetchAnimeById, searchAnime, UpstreamApiError } from '../services/jikanService';
+
+function sendAnimeError(res: Response, error: unknown, fallbackMessage: string) {
+    if (error instanceof UpstreamApiError) {
+        return res.status(error.statusCode).json({ error: error.message });
+    }
+
+    return res.status(500).json({ error: fallbackMessage });
+}
 
 export async function getPopularAnime(req: Request, res:Response){
     try{
         const animeList = await fetchPopularAnime();
         res.json(animeList);
     }catch(error){
-        res.status(500).json({error: 'Failed to fetch anime data'});
+        sendAnimeError(res, error, 'Failed to fetch anime data');
     }
 }
 
@@ -15,7 +23,7 @@ export async function getSeasonAnime(req: Request, res:Response){
         const animeSeasonList = await fetchSeasonAnime();
         res.json(animeSeasonList);
     }catch(error){
-        res.status(500).json({error: 'Failed to fetch season anime data'});
+        sendAnimeError(res, error, 'Failed to fetch season anime data');
     }
 }
 
@@ -24,7 +32,7 @@ export async function getUpcomingAnime(req: Request, res: Response){
         const upcominAnime = await fetchUpcomingAnime();
         res.json(upcominAnime);
     }catch(error){
-        res.status(500).json({error: 'Failed to fetch upcoming anime data'});
+        sendAnimeError(res, error, 'Failed to fetch upcoming anime data');
     }
 }
 
@@ -38,6 +46,21 @@ export async function getAnimeById(req: Request, res: Response){
         const anime = await fetchAnimeById(id);
         res.json(anime);
     }catch(err){
-        res.status(500).json({error:'Failed to fetch anime by id'});
+        sendAnimeError(res, err, 'Failed to fetch anime by id');
+    }
+}
+
+export async function searchAnimeTitles(req: Request, res: Response) {
+    const query = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+
+    if (!query) {
+        return res.json([]);
+    }
+
+    try {
+        const results = await searchAnime(query);
+        return res.json(results);
+    } catch (error) {
+        return sendAnimeError(res, error, 'Failed to search anime');
     }
 }
