@@ -12,4 +12,9 @@ export type Anime = {
   season?: string | null;
   year?: number | null;
   studios?: string[];
+  votes?: number | null;
+};
+
+export type AnimeRecommendation = Pick<Anime, "id" | "title" | "image" | "votes"> & {
+  fallback?: boolean;
 };

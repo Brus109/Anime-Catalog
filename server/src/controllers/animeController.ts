@@ -1,5 +1,5 @@
 import {Request, Response } from 'express';
-import { fetchPopularAnime, fetchSeasonAnime, fetchUpcomingAnime, fetchAnimeById, searchAnime, UpstreamApiError } from '../services/jikanService';
+import { fetchPopularAnime, fetchSeasonAnime, fetchUpcomingAnime, fetchAnimeById, fetchAnimeRecommendations, searchAnime, UpstreamApiError } from '../services/jikanService';
 
 function sendAnimeError(res: Response, error: unknown, fallbackMessage: string) {
     if (error instanceof UpstreamApiError) {
@@ -50,15 +50,33 @@ export async function getAnimeById(req: Request, res: Response){
     }
 }
 
+export async function getAnimeRecommendations(req: Request, res: Response) {
+    const { id } = req.params;
+
+    if (!id) {
+        return res.status(400).json({ error: 'Anime ID is required' });
+    }
+
+    try {
+        const recommendations = await fetchAnimeRecommendations(id);
+        return res.json(recommendations);
+    } catch (error) {
+        return sendAnimeError(res, error, 'Failed to fetch anime recommendations');
+    }
+}
+
 export async function searchAnimeTitles(req: Request, res: Response) {
     const query = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    const genre = typeof req.query.genre === 'string' ? req.query.genre.trim() : '';
+    const parsedPage = Number.parseInt(typeof req.query.page === 'string' ? req.query.page : '1', 10);
+    const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
-    if (!query) {
+    if (!query && !genre) {
         return res.json([]);
     }
 
     try {
-        const results = await searchAnime(query);
+        const results = await searchAnime(query, genre, page);
         return res.json(results);
     } catch (error) {
         return sendAnimeError(res, error, 'Failed to search anime');

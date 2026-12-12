@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { Anime } from "../types/anime";
 import Loading from "../components/Loading";
@@ -111,6 +111,12 @@ function AnimeDetail() {
                                     <strong>{fact.value}</strong>
                                 </article>
                             ))}
+                        </div>
+
+                        <div className="detail-chip-row">
+                            <Link to={`/recommendations?anime=${anime.id}`} className="detail-chip detail-chip-link">
+                                Ver recomendaciones de esta serie
+                            </Link>
                         </div>
                     </div>
                 </div>

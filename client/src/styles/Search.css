@@ -1,0 +1,213 @@
+.search-page {
+    min-height: calc(100dvh - 88px);
+    padding: 1.5rem 0 4rem;
+}
+
+.search-hero,
+.advanced-search-panel,
+.search-results-section {
+    width: min(1180px, calc(100% - 2rem));
+    margin: 0 auto;
+}
+
+.search-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+    gap: 1.5rem;
+    padding: 2rem;
+    border-radius: 28px;
+    background:
+        radial-gradient(circle at top left, rgba(45, 212, 191, 0.16), transparent 34%),
+        linear-gradient(150deg, rgba(15, 23, 42, 0.98), rgba(17, 24, 39, 0.94));
+    border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.search-kicker,
+.search-hero-note span,
+.search-empty-state span,
+.result-label {
+    color: #9dd9d2;
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.search-hero h1 {
+    max-width: 14ch;
+    margin: 0.8rem 0 0;
+    color: #f8fafc;
+    font-size: clamp(2.4rem, 5vw, 4.8rem);
+    line-height: 0.96;
+    letter-spacing: -0.05em;
+}
+
+.search-hero p,
+.search-hero-note strong,
+.search-empty-state p {
+    color: rgba(226, 232, 240, 0.78);
+    line-height: 1.7;
+}
+
+.search-hero-note {
+    display: grid;
+    align-content: end;
+    gap: 0.7rem;
+    padding: 1.25rem;
+    border-radius: 22px;
+    background: rgba(15, 23, 42, 0.58);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.advanced-search-panel {
+    margin-top: 1.5rem;
+    padding: 1.2rem;
+    border-radius: 22px;
+    background: rgba(10, 15, 27, 0.84);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.advanced-search-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 0.45fr) auto;
+    gap: 0.8rem;
+    align-items: end;
+}
+
+.advanced-search-form label {
+    display: grid;
+    gap: 0.45rem;
+    color: rgba(226, 232, 240, 0.7);
+    font-size: 0.82rem;
+}
+
+.advanced-search-form input,
+.advanced-search-form select {
+    min-height: 48px;
+    width: 100%;
+    padding: 0 0.9rem;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.88);
+    color: #f8fafc;
+    font: inherit;
+}
+
+.advanced-search-submit {
+    min-height: 48px;
+    padding: 0 1.2rem;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #2dd4bf, #0f766e);
+    color: #f8fafc;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.search-results-section {
+    margin-top: 1.5rem;
+}
+
+.search-empty-state {
+    padding: 2rem;
+    border-radius: 24px;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    background: rgba(10, 15, 27, 0.76);
+}
+
+.search-empty-state h2 {
+    margin: 0.75rem 0 0;
+    color: #f8fafc;
+}
+
+.search-empty-state.error span {
+    color: #fecaca;
+}
+
+.advanced-results-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.advanced-result-card {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.8rem;
+    border-radius: 22px;
+    background: rgba(10, 15, 27, 0.84);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.advanced-result-card img {
+    width: 130px;
+    height: 174px;
+    object-fit: cover;
+    border-radius: 16px;
+}
+
+.advanced-result-card h2 {
+    margin: 0.7rem 0 1rem;
+    color: #f8fafc;
+    font-size: 1.25rem;
+    line-height: 1.1;
+}
+
+.advanced-result-card a {
+    color: #9dd9d2;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.search-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.search-pagination button {
+    min-height: 40px;
+    padding: 0 1rem;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 999px;
+    background: rgba(30, 41, 59, 0.72);
+    color: #f8fafc;
+    cursor: pointer;
+}
+
+.search-pagination button:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+}
+
+.search-pagination span {
+    color: rgba(226, 232, 240, 0.76);
+    font-size: 0.9rem;
+}
+
+@media (max-width: 800px) {
+    .search-hero,
+    .advanced-search-form,
+    .advanced-results-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .search-hero,
+    .advanced-search-panel,
+    .search-results-section {
+        width: min(100% - 1rem, 1180px);
+    }
+
+    .advanced-result-card {
+        grid-template-columns: 100px minmax(0, 1fr);
+    }
+
+    .advanced-result-card img {
+        width: 100px;
+        height: 140px;
+    }
+}

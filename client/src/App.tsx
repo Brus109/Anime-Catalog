@@ -5,6 +5,8 @@ import AnimeDetail from './views/AnimeDetail';
 import './App.css'
 import Login from './views/Login';
 import SignUP from './views/SignUp';
+import Recommendations from './views/Recommendations';
+import Search from './views/Search';
 
 function App() {
   return(
@@ -13,6 +15,8 @@ function App() {
       <Routes>
         <Route path="/" element={<Home/>}/>
         <Route path="/anime/:id" element={<AnimeDetail/>}/>
+        <Route path="/recommendations" element={<Recommendations/>}/>
+        <Route path="/search" element={<Search/>}/>
         <Route path="/auth/signin" element={<Login/>}/> 
         <Route path="/auth/signup" element={<SignUP/>}/>
       </Routes>

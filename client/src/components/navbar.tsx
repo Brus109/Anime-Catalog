@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import '../styles/navbar.css';
 import logo from '../assets/logo.png';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBookmark, faCircleUser, faMagnifyingGlass, faRightFromBracket, faStar } from '@fortawesome/free-solid-svg-icons';
-import { Link, useNavigate } from "react-router-dom";
+import { faBookmark, faCircleUser, faMagnifyingGlass, faRightFromBracket, faSliders, faStar } from '@fortawesome/free-solid-svg-icons';
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Anime } from '../types/anime';
 import { clearStoredAuthUser, getStoredAuthUser, StoredAuthUser, subscribeToAuthChanges } from '../utils/authStorage';
 
 const Navbar = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const [query, setQuery] = useState('');
     const [results, setResults] = useState<Anime[]>([]);
     const [isLoading, setIsLoading] = useState(false);
@@ -162,9 +163,23 @@ const Navbar = () => {
                         <FontAwesomeIcon icon={faBookmark}/>
                         <span>Watchlist</span>
                     </li>
-                    <li className="nav-item muted">
-                        <FontAwesomeIcon icon={faStar} />
-                        <span>Recommendations</span>
+                    <li>
+                        <Link
+                            to="/search"
+                            className={location.pathname === "/search" ? "nav-item nav-link active" : "nav-item nav-link muted"}
+                        >
+                            <FontAwesomeIcon icon={faSliders} />
+                            <span>Busqueda avanzada</span>
+                        </Link>
+                    </li>
+                    <li>
+                        <Link
+                            to="/recommendations"
+                            className={location.pathname === "/recommendations" ? "nav-item nav-link active" : "nav-item nav-link muted"}
+                        >
+                            <FontAwesomeIcon icon={faStar} />
+                            <span>Recommendations</span>
+                        </Link>
                     </li>
                     <li>
                         {authUser ? (

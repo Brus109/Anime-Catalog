@@ -1,7 +1,8 @@
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Link } from 'react-router-dom';
-import { Autoplay } from 'swiper/modules';
+import { Autoplay, Navigation } from 'swiper/modules';
 import 'swiper/css';
+import 'swiper/css/navigation';
 import '../styles/AnimeCarousel.css';
 import {Anime} from "../types/anime";
 
@@ -29,11 +30,12 @@ function AnimeCarousel({title, description, animeList}: Props){
                 </div>
             ) : (
                 <Swiper 
-                    modules={[Autoplay]}
+                    modules={[Autoplay, Navigation]}
                     spaceBetween={18}
                     slidesPerView={1.15}
                     loop={animeList.length > 5}
                     watchOverflow={true}
+                    navigation={true}
                     autoplay={{delay:2800,disableOnInteraction:false}}
                     breakpoints={{
                         640: { slidesPerView: 2.15, spaceBetween: 18 },
