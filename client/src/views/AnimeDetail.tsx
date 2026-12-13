@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBookmark } from "@fortawesome/free-solid-svg-icons";
-import { Anime } from "../types/anime";
+import { Anime, AnimeRelation } from "../types/anime";
 import { LibraryStatus, LIBRARY_STATUS_LABELS, LIBRARY_STATUSES } from "../types/library";
 import { fetchJsonCached } from "../utils/apiCache";
 import { getStoredAuthUser, subscribeToAuthChanges, StoredAuthUser } from "../utils/authStorage";
@@ -14,6 +14,8 @@ function AnimeDetail() {
     const { id } = useParams();
     const navigate = useNavigate();
     const [anime, setAnime] = useState<Anime | null>(null);
+    const [relations, setRelations] = useState<AnimeRelation[]>([]);
+    const [isRelationsLoading, setIsRelationsLoading] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
     const [authUser, setAuthUser] = useState<StoredAuthUser | null>(() => getStoredAuthUser());
@@ -114,6 +116,53 @@ function AnimeDetail() {
             isMounted = false;
         };
     }, [id]);
+
+    useEffect(() => {
+        let isMounted = true;
+
+        const fetchRelations = async () => {
+            if (!id) return;
+
+            try {
+                setIsRelationsLoading(true);
+                const data = await fetchJsonCached<AnimeRelation[]>(
+                    `http://localhost:5000/api/anime/${id}/relations`,
+                    `anime-relations-${id}`,
+                    10 * 60 * 1000
+                );
+
+                if (isMounted) {
+                    setRelations(Array.isArray(data) ? data : []);
+                }
+            } catch (err) {
+                console.error("Failed to fetch anime relations: ", err);
+                if (isMounted) {
+                    setRelations([]);
+                }
+            } finally {
+                if (isMounted) {
+                    setIsRelationsLoading(false);
+                }
+            }
+        };
+
+        setRelations([]);
+        fetchRelations();
+
+        return () => {
+            isMounted = false;
+        };
+    }, [id]);
+
+    const relationLabels: Record<string, string> = {
+        SEQUEL: "Secuela",
+        PREQUEL: "Precuelas",
+        SIDE_STORY: "Historia paralela",
+        SPIN_OFF: "Spin-off",
+        ALTERNATIVE: "Version alternativa",
+        SUMMARY: "Resumen",
+        OTHER: "Relacionado"
+    };
 
     const facts = useMemo(() => {
         if (!anime) {
@@ -228,6 +277,30 @@ function AnimeDetail() {
                         </article>
                     </aside>
                 </section>
+
+                {!isRelationsLoading && relations.length > 0 ? (
+                    <section className="related-anime-section">
+                        <div className="related-anime-heading">
+                            <div>
+                                <span className="detail-section-label">Universo relacionado</span>
+                                <h2>Más historias de esta serie</h2>
+                            </div>
+                            <p>Secuelas, precuelas, películas y otros animes conectados.</p>
+                        </div>
+                        <div className="related-anime-grid">
+                            {relations.map((relation) => (
+                                <Link className="related-anime-card" to={`/anime/${relation.id}`} key={`${relation.relationType}-${relation.id}`}>
+                                    <img src={relation.image} alt={relation.title} />
+                                    <div>
+                                        <span>{relationLabels[relation.relationType] || "Relacionado"}</span>
+                                        <h3>{relation.title}</h3>
+                                        {relation.format ? <small>{relation.format}</small> : null}
+                                    </div>
+                                </Link>
+                            ))}
+                        </div>
+                    </section>
+                ) : null}
             </section>
 
             {isLibraryModalOpen ? (

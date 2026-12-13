@@ -1,5 +1,5 @@
 import {Request, Response } from 'express';
-import { fetchPopularAnime, fetchSeasonAnime, fetchUpcomingAnime, fetchAnimeById, fetchAnimeRecommendations, searchAnime, UpstreamApiError } from '../services/animeService';
+import { fetchPopularAnime, fetchSeasonAnime, fetchUpcomingAnime, fetchAnimeById, fetchAnimeRecommendations, fetchAnimeRelations, searchAnime, UpstreamApiError } from '../services/animeService';
 
 function sendAnimeError(res: Response, error: unknown, fallbackMessage: string) {
     if (error instanceof UpstreamApiError) {
@@ -62,6 +62,21 @@ export async function getAnimeRecommendations(req: Request, res: Response) {
         return res.json(recommendations);
     } catch (error) {
         return sendAnimeError(res, error, 'Failed to fetch anime recommendations');
+    }
+}
+
+export async function getAnimeRelations(req: Request, res: Response) {
+    const { id } = req.params;
+
+    if (!id) {
+        return res.status(400).json({ error: 'Anime ID is required' });
+    }
+
+    try {
+        const relations = await fetchAnimeRelations(id);
+        return res.json(relations);
+    } catch (error) {
+        return sendAnimeError(res, error, 'Failed to fetch anime relations');
     }
 }
 

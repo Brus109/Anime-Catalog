@@ -4,7 +4,8 @@ import {
     UpstreamApiError,
     mapAniListDetailResponse,
     mapAniListListResponse,
-    mapAniListRecommendationsResponse
+    mapAniListRecommendationsResponse,
+    mapAniListRelationsResponse
 } from '../src/services/animeService';
 
 test('maps AniList list responses to the client anime shape', () => {
@@ -105,4 +106,43 @@ test('rejects malformed AniList list responses', () => {
         () => mapAniListListResponse({ Page: {} }),
         (error: unknown) => error instanceof UpstreamApiError && error.statusCode === 502
     );
+});
+
+test('maps only anime relations and keeps their relation type', () => {
+    const result = mapAniListRelationsResponse({
+        Media: {
+            relations: {
+                edges: [
+                    {
+                        relationType: 'SEQUEL',
+                        node: {
+                            id: 142838,
+                            type: 'ANIME',
+                            format: 'TV',
+                            title: { english: 'SPY x FAMILY Cour 2' },
+                            coverImage: { large: 'https://anilist.example/spy.jpg' }
+                        }
+                    },
+                    {
+                        relationType: 'ADAPTATION',
+                        node: {
+                            id: 108556,
+                            type: 'MANGA',
+                            format: 'MANGA',
+                            title: { romaji: 'SPY x FAMILY' },
+                            coverImage: { large: 'https://anilist.example/manga.jpg' }
+                        }
+                    }
+                ]
+            }
+        }
+    });
+
+    assert.deepEqual(result, [{
+        id: 142838,
+        title: 'SPY x FAMILY Cour 2',
+        image: 'https://anilist.example/spy.jpg',
+        relationType: 'SEQUEL',
+        format: 'TV'
+    }]);
 });

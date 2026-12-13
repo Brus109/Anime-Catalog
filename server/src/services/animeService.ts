@@ -22,6 +22,11 @@ export type AnimeDetail = {
     studios: string[];
 };
 
+export type AnimeRelation = AnimeListItem & {
+    relationType: string;
+    format: string | null;
+};
+
 type CacheEntry<T> = {
     expiresAt: number;
     value: T;
@@ -190,6 +195,30 @@ export function mapAniListRecommendationsResponse(payload: any) {
         }));
 }
 
+export function mapAniListRelationsResponse(payload: any): AnimeRelation[] {
+    const relations = payload?.Media?.relations?.edges
+        || payload?.data?.Media?.relations?.edges;
+
+    if (!Array.isArray(relations)) {
+        throw new UpstreamApiError('Invalid AniList relations response structure', 502);
+    }
+
+    return relations
+        .filter((relation: any) => relation.node?.type === 'ANIME')
+        .map((relation: any) => ({
+            id: relation.node.id,
+            title: relation.node.title?.english
+                || relation.node.title?.romaji
+                || relation.node.title?.native
+                || 'Untitled anime',
+            image: relation.node.coverImage?.large
+                || relation.node.coverImage?.medium
+                || '',
+            relationType: relation.relationType || 'RELATED',
+            format: relation.node.format || null
+        }));
+}
+
 function getCurrentSeason() {
     const month = new Date().getMonth() + 1;
 
@@ -341,6 +370,37 @@ export async function fetchAnimeById(id: string) {
         }
 
         return mapAniListDetailResponse({ Media: selectedAnime });
+    });
+}
+
+const RELATIONS_QUERY = `
+    query ($id: Int!) {
+        Media(id: $id, type: ANIME) {
+            relations {
+                edges {
+                    relationType
+                    node {
+                        id
+                        type
+                        format
+                        title { romaji english native }
+                        coverImage { large medium }
+                    }
+                }
+            }
+        }
+    }
+`;
+
+export async function fetchAnimeRelations(id: string) {
+    return getCachedOrFetch(`anime-${id}-relations`, DETAIL_CACHE_TTL_MS, async () => {
+        const payload = await requestAniList<any>(RELATIONS_QUERY, { id: Number(id) });
+
+        if (!payload?.Media) {
+            throw new UpstreamApiError('Anime relations were not found in AniList', 404);
+        }
+
+        return mapAniListRelationsResponse({ Media: payload.Media });
     });
 }
 

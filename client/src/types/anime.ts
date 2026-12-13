@@ -18,3 +18,8 @@ export type Anime = {
 export type AnimeRecommendation = Pick<Anime, "id" | "title" | "image" | "votes"> & {
   fallback?: boolean;
 };
+
+export type AnimeRelation = Pick<Anime, "id" | "title" | "image"> & {
+  relationType: string;
+  format?: string | null;
+};
