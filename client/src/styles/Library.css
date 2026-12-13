@@ -183,3 +183,18 @@
         margin-top: 1.25rem;
     }
 }
+
+/* Library uses a quieter archive treatment so the artwork carries the hierarchy. */
+.library-page { min-height: calc(100dvh - 76px); padding: 1.8rem 0 5rem; }
+.library-header h1, .library-empty-state h1 { color: var(--paper); }
+.library-kicker, .library-section-heading span { color: var(--accent-soft); }
+.library-header p, .library-empty-state p { color: var(--muted-bright); }
+.library-count { border-color: rgba(242,119,92,0.3); border-radius: 10px; background: rgba(242,119,92,0.1); color: var(--accent-soft); }
+.library-section, .library-empty-state { border-color: var(--line); border-radius: 20px; background: rgba(17,23,36,0.72); box-shadow: var(--shadow); }
+.library-section-empty { border-color: var(--line-strong); border-radius: 12px; color: var(--muted); }
+.library-card { border-color: var(--line); border-radius: 14px; background: rgba(255,255,255,0.035); transition: transform 220ms var(--ease-out), border-color 220ms ease; }
+.library-card:hover { transform: translateY(-3px); border-color: rgba(242,119,92,0.4); }
+.library-card-copy h3 { color: var(--paper); }
+.library-card-copy select { border-color: var(--line); border-radius: 9px; background: var(--ink-850); color: var(--muted-bright); }
+.library-remove-button { color: #ffb1a8; }
+.library-primary-link { border-radius: 10px; background: var(--accent); color: #21100d; }

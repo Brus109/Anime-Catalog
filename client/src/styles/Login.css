@@ -262,3 +262,25 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Authentication stays calm and editorial instead of looking like a generic glass card. */
+.AuthPage { min-height: calc(100dvh - 76px); padding: 2rem 0 4rem; }
+.AuthShell, .AuthShell.reverse { gap: 0; grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr); }
+.AuthIntroPanel, .AuthContainer { border-color: var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+.AuthIntroPanel { background: linear-gradient(125deg, rgba(17,23,36,0.98), rgba(13,17,26,0.94)); }
+.AuthContainer { border-left: 0; border-radius: 0 20px 20px 0; background: rgba(17,23,36,0.86); }
+.AuthEyebrow, .AuthLabel, .AuthBadge { color: var(--accent-soft); }
+.AuthIntroPanel h1, .AuthHeader h2 { color: var(--paper); }
+.AuthIntroPanel p, .AuthHeader p, .AuthFooter { color: var(--muted-bright); }
+.AuthHighlightCard { border-color: var(--line); border-radius: 14px; background: rgba(255,255,255,0.035); }
+.AuthHighlightCard strong, .FieldBlock span { color: var(--paper); }
+.FieldBlock input { border-color: var(--line); border-radius: 10px; background: var(--ink-850); color: var(--paper); }
+.FieldBlock input:focus { border-color: rgba(242,119,92,0.58); box-shadow: 0 0 0 3px rgba(242,119,92,0.1); }
+.PasswordToggle, .AuthLink { color: var(--accent-soft); }
+.PasswordToggle:hover, .AuthLink:hover { color: var(--paper); }
+.PrimaryButton { border-radius: 10px; background: var(--accent); color: #21100d; box-shadow: none; }
+.PrimaryButton:hover:not(:disabled) { background: var(--accent-soft); box-shadow: none; }
+.AuthMessage { border-radius: 12px; }
+.AuthMessage.error { background: rgba(169,67,55,0.14); border-color: rgba(242,119,92,0.25); color: #ffb1a8; }
+.AuthMessage.success { background: rgba(143,208,181,0.1); border-color: rgba(143,208,181,0.24); color: var(--success); }
+@media (max-width: 960px) { .AuthShell, .AuthShell.reverse { grid-template-columns: 1fr; } .AuthContainer { border-left: 1px solid var(--line); border-radius: 0 0 20px 20px; } .AuthIntroPanel { border-radius: 20px 20px 0 0; } }

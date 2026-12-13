@@ -2,6 +2,8 @@ import { FormEvent, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Anime } from "../types/anime";
 import Loading from "../components/Loading";
+import ScrollReveal from "../components/ScrollReveal";
+import { prepareAnimeCoverTransition } from "../utils/animeTransitions";
 import { fetchJsonCached } from "../utils/apiCache";
 import "../styles/Search.css";
 
@@ -124,24 +126,24 @@ function Search() {
 
     return (
         <main className="search-page">
-            <section className="search-hero">
+            <ScrollReveal as="section" className="search-hero">
                 <div>
-                    <span className="search-kicker">Advanced search</span>
-                    <h1>Encuentra una serie por nombre, genero o ambos.</h1>
+                    <span className="search-kicker">Búsqueda avanzada</span>
+                    <h1>Encuentra anime por título o género.</h1>
                     <p>
-                        Usa un titulo parcial para descubrir coincidencias o combina el nombre con un genero para afinar los resultados.
+                        Busca por título o combina tu búsqueda con un género para encontrar justo lo que quieres ver.
                     </p>
                 </div>
                 <div className="search-hero-note">
-                    <span>Busqueda rapida</span>
-                    <strong>La barra superior sigue disponible para buscar solo por nombre.</strong>
+                    <span>Búsqueda rápida</span>
+                    <strong>Usa la barra superior para buscar por título.</strong>
                 </div>
-            </section>
+            </ScrollReveal>
 
-            <section className="advanced-search-panel">
+            <ScrollReveal as="section" className="advanced-search-panel" delay={90}>
                 <form className="advanced-search-form" onSubmit={handleSubmit}>
                     <label>
-                        <span>Nombre del anime</span>
+                        <span>Título del anime</span>
                         <input
                             type="search"
                             value={query}
@@ -150,23 +152,23 @@ function Search() {
                         />
                     </label>
                     <label>
-                        <span>Genero</span>
+                        <span>Género</span>
                         <select value={genre} onChange={(event) => setGenre(event.target.value)}>
-                            <option value="">Todos los generos</option>
+                            <option value="">Todos los géneros</option>
                             {GENRES.map((genreOption) => (
                                 <option key={genreOption} value={genreOption}>{genreOption}</option>
                             ))}
                         </select>
                     </label>
-                    <button type="submit" className="advanced-search-submit">Buscar anime</button>
+                    <button type="submit" className="advanced-search-submit">Buscar</button>
                 </form>
-            </section>
+            </ScrollReveal>
 
-            <section className="search-results-section">
+            <ScrollReveal as="section" className="search-results-section" delay={150}>
                 {!hasFilters ? (
                     <div className="search-empty-state">
-                        <span>Explora el catalogo</span>
-                        <h2>Escribe un nombre o selecciona un genero.</h2>
+                        <span>Explora el catálogo</span>
+                        <h2>Escribe un título o elige un género.</h2>
                     </div>
                 ) : null}
 
@@ -175,7 +177,7 @@ function Search() {
                 {!isLoading && error ? (
                     <div className="search-empty-state error">
                         <span>No disponible</span>
-                        <h2>No pudimos completar la busqueda.</h2>
+                        <h2>No pudimos completar la búsqueda.</h2>
                         <p>{error}</p>
                     </div>
                 ) : null}
@@ -184,7 +186,7 @@ function Search() {
                     <div className="search-empty-state">
                         <span>Sin coincidencias</span>
                         <h2>No encontramos animes con esos filtros.</h2>
-                        <p>Prueba con otro nombre o elimina el filtro de genero.</p>
+                        <p>Prueba con otro título o cambia el género.</p>
                     </div>
                 ) : null}
 
@@ -195,9 +197,9 @@ function Search() {
                                 <article className="advanced-result-card" key={anime.id}>
                                     <img src={anime.image} alt={anime.title} />
                                     <div>
-                                        <span className="result-label">Anime encontrado</span>
+                                        <span className="result-label">Anime</span>
                                         <h2>{anime.title}</h2>
-                                        <Link to={`/anime/${anime.id}`}>Ver detalle</Link>
+                                    <Link to={`/anime/${anime.id}`} viewTransition onClick={(event) => prepareAnimeCoverTransition(event.currentTarget.closest(".advanced-result-card")?.querySelector("img") || null, anime.id)}>Ver detalle</Link>
                                     </div>
                                 </article>
                             ))}
@@ -210,7 +212,7 @@ function Search() {
                             >
                                 Anterior
                             </button>
-                            <span>Pagina {currentPage}</span>
+                            <span>Página {currentPage}</span>
                             <button
                                 type="button"
                                 onClick={() => changePage(currentPage + 1)}
@@ -221,7 +223,7 @@ function Search() {
                         </div>
                     </>
                 ) : null}
-            </section>
+            </ScrollReveal>
         </main>
     );
 }

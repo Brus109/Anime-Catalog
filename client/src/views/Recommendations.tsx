@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Anime, AnimeRecommendation } from "../types/anime";
 import Loading from "../components/Loading";
+import ScrollReveal from "../components/ScrollReveal";
+import { prepareAnimeCoverTransition } from "../utils/animeTransitions";
 import { fetchJsonCached } from "../utils/apiCache";
 import "../styles/Recommendations.css";
 
@@ -211,7 +213,7 @@ function Recommendations() {
 
     return (
         <main className="recommendations-page">
-            <section className="recommendations-hero">
+            <ScrollReveal as="section" className="recommendations-hero">
                 <div className="recommendations-copy">
                     <span className="recommendations-kicker">Recommendations</span>
                     <h1>Parte de un anime real y usa sus conexiones para seguir explorando.</h1>
@@ -226,15 +228,15 @@ function Recommendations() {
                     <strong>{selectedAnime?.title || "Selecciona un anime"}</strong>
                     <p>{recommendationCountLabel}</p>
                     {selectedAnime ? (
-                        <Link to={`/anime/${selectedAnime.id}`} className="highlight-link">
+                        <Link to={`/anime/${selectedAnime.id}`} className="highlight-link" viewTransition onClick={() => prepareAnimeCoverTransition(document.querySelector(`[data-anime-id="${selectedAnime.id}"] img`), selectedAnime.id)}>
                             Abrir ficha del anime base
                         </Link>
                     ) : null}
                 </div>
-            </section>
+            </ScrollReveal>
 
             <section className="recommendations-shell recommendations-layout">
-                <aside className="recommendations-sidebar">
+                <ScrollReveal as="aside" className="recommendations-sidebar" delay={90}>
                     <section className="selection-panel">
                         <div className="selection-heading">
                             <span className="highlight-label">Elegir origen</span>
@@ -261,10 +263,11 @@ function Recommendations() {
                                 {!isSearching && !searchError && searchResults.length > 0 ? (
                                     <div className="search-pick-list">
                                         {searchResults.map((anime) => (
-                                            <button
+                                        <button
                                                 key={anime.id}
                                                 type="button"
                                                 className="search-pick"
+                                            data-anime-id={anime.id}
                                                 onClick={() => handleSelectAnime(anime)}
                                             >
                                                 <img src={anime.image} alt={anime.title} />
@@ -283,6 +286,7 @@ function Recommendations() {
                                             key={anime.id}
                                             type="button"
                                             className={selectedAnime?.id === anime.id ? "quick-pick active" : "quick-pick"}
+                                            data-anime-id={anime.id}
                                             onClick={() => handleSelectAnime(anime)}
                                         >
                                             <img src={anime.image} alt={anime.title} />
@@ -293,9 +297,9 @@ function Recommendations() {
                             </div>
                         )}
                     </section>
-                </aside>
+                </ScrollReveal>
 
-                <section className="recommendations-main">
+                <ScrollReveal as="section" className="recommendations-main" delay={150}>
                     {error ? (
                         <section className="recommendations-error">
                             <span className="highlight-label">No disponible</span>
@@ -346,7 +350,7 @@ function Recommendations() {
                                             <span>{anime.votes ? `${anime.votes} votos` : "Relacion disponible"}</span>
                                         </div>
                                         <div className="recommendation-actions">
-                                            <Link to={`/anime/${anime.id}`} className="recommendation-link">
+                                            <Link to={`/anime/${anime.id}`} className="recommendation-link" viewTransition onClick={(event) => prepareAnimeCoverTransition(event.currentTarget.closest(".recommendation-card")?.querySelector("img") || null, anime.id)}>
                                                 Ver detalle
                                             </Link>
                                             <button
@@ -362,7 +366,7 @@ function Recommendations() {
                             ))}
                         </section>
                     ) : null}
-                </section>
+                </ScrollReveal>
             </section>
         </main>
     );

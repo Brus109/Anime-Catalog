@@ -9,6 +9,16 @@ import { fetchJsonCached } from "../utils/apiCache";
 import { getStoredAuthUser, subscribeToAuthChanges, StoredAuthUser } from "../utils/authStorage";
 import Loading from "../components/Loading";
 import "../styles/AnimeDetail.css";
+import ScrollReveal from "../components/ScrollReveal";
+import { prepareAnimeCoverTransition } from "../utils/animeTransitions";
+
+const STATUS_LABELS: Record<string, string> = {
+    FINISHED: "Finalizado",
+    RELEASING: "En emisión",
+    NOT_YET_RELEASED: "Aún no estrenado",
+    CANCELLED: "Cancelado",
+    HIATUS: "En pausa"
+};
 
 function AnimeDetail() {
     const { id } = useParams();
@@ -70,10 +80,6 @@ function AnimeDetail() {
             setIsSavingToLibrary(false);
         }
     };
-
-    useEffect(() => {
-        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-    }, [id]);
 
     useEffect(() => {
         let isMounted = true;
@@ -170,10 +176,10 @@ function AnimeDetail() {
         }
 
         return [
-            { label: "Score", value: anime.score ? anime.score.toFixed(2) : "Sin score" },
-            { label: "Episodes", value: anime.episodes ? `${anime.episodes}` : "No confirmado" },
-            { label: "Season", value: anime.season ? `${anime.season}${anime.year ? ` ${anime.year}` : ""}` : (anime.year ? `${anime.year}` : "Sin fecha") },
-            { label: "Status", value: anime.status || "Sin estado" }
+            { label: "Puntuación", value: anime.score ? anime.score.toFixed(2) : "Sin puntuación" },
+            { label: "Episodios", value: anime.episodes ? `${anime.episodes}` : "Por confirmar" },
+            { label: "Temporada", value: anime.season ? `${anime.season}${anime.year ? ` ${anime.year}` : ""}` : (anime.year ? `${anime.year}` : "Sin fecha") },
+            { label: "Estado", value: anime.status ? STATUS_LABELS[anime.status] || anime.status : "Sin estado" }
         ];
     }, [anime]);
 
@@ -185,7 +191,7 @@ function AnimeDetail() {
         return (
             <main className="anime-detail-page">
                 <section className="anime-detail-shell anime-detail-error">
-                    <span className="detail-eyebrow">Anime detail</span>
+                    <span className="detail-eyebrow">Ficha del anime</span>
                     <h1>No pudimos cargar esta ficha.</h1>
                     <p>{error || "Este anime no esta disponible ahora mismo."}</p>
                 </section>
@@ -196,15 +202,15 @@ function AnimeDetail() {
     return (
         <main className="anime-detail-page">
             <section className="anime-detail-shell">
-                <div className="detail-hero">
+                <ScrollReveal as="div" className="detail-hero" style={{ "--detail-backdrop": `url(${JSON.stringify(anime.image)})` } as React.CSSProperties}>
                     <div className="detail-poster-column">
                         <div className="detail-poster-frame">
-                            <img src={anime.image} alt={anime.title} className="detail-poster" />
+                            <img src={anime.image} alt={anime.title} className="detail-poster" style={{ viewTransitionName: `anime-cover-${anime.id}` }} />
                         </div>
                     </div>
 
                     <div className="detail-copy-column">
-                        <span className="detail-eyebrow">Anime profile</span>
+                        <span className="detail-eyebrow">Ficha del anime</span>
                         <h1 className="detail-title">{anime.title}</h1>
                         {anime.titleEnglish ? <p className="detail-subtitle">{anime.titleEnglish}</p> : null}
 
@@ -229,57 +235,57 @@ function AnimeDetail() {
                                 <FontAwesomeIcon icon={faBookmark} />
                                 Agregar a biblioteca
                             </button>
-                            <Link to={`/recommendations?anime=${anime.id}`} className="detail-chip detail-chip-link">
+                            <Link to={`/recommendations?anime=${anime.id}`} className="detail-chip detail-chip-link" viewTransition>
                                 Ver recomendaciones de esta serie
                             </Link>
                             {libraryMessage ? <span className="detail-library-message">{libraryMessage}</span> : null}
                         </div>
                     </div>
-                </div>
+                </ScrollReveal>
 
-                <section className="detail-content-grid">
+                <ScrollReveal as="section" className="detail-content-grid">
                     <article className="detail-panel">
-                        <span className="detail-section-label">Synopsis</span>
+                        <span className="detail-section-label">Sinopsis</span>
                         <h2>Lo que define a esta serie</h2>
-                        <p>{anime.synopsis || "No synopsis available."}</p>
+                        <p>{anime.synopsis || "Sin sinopsis disponible."}</p>
                     </article>
 
                     <aside className="detail-sidebar">
                         <article className="detail-panel">
-                            <span className="detail-section-label">Production notes</span>
+                            <span className="detail-section-label">Producción</span>
                             <ul className="detail-list">
                                 <li>
-                                    <span>Studios</span>
+                                    <span>Estudio</span>
                                     <strong>{anime.studios && anime.studios.length > 0 ? anime.studios.join(", ") : "No disponible"}</strong>
                                 </li>
                                 <li>
-                                    <span>Classification</span>
+                                    <span>Clasificación</span>
                                     <strong>{anime.rating || "No disponible"}</strong>
                                 </li>
                                 <li>
-                                    <span>Release window</span>
+                                    <span>Estreno</span>
                                     <strong>{anime.season ? `${anime.season}${anime.year ? ` ${anime.year}` : ""}` : (anime.year ? `${anime.year}` : "No disponible")}</strong>
                                 </li>
                             </ul>
                         </article>
 
                         <article className="detail-panel">
-                            <span className="detail-section-label">Genres</span>
+                            <span className="detail-section-label">Géneros</span>
                             <div className="detail-tag-grid">
                                 {(anime.genres && anime.genres.length > 0) ? (
                                     anime.genres.map((genre) => (
                                         <span key={genre} className="detail-tag">{genre}</span>
                                     ))
                                 ) : (
-                                    <p className="detail-empty-copy">No hay generos cargados para este anime.</p>
+                                    <p className="detail-empty-copy">No hay géneros disponibles.</p>
                                 )}
                             </div>
                         </article>
                     </aside>
-                </section>
+                </ScrollReveal>
 
                 {!isRelationsLoading && relations.length > 0 ? (
-                    <section className="related-anime-section">
+                    <ScrollReveal as="section" className="related-anime-section">
                         <div className="related-anime-heading">
                             <div>
                                 <span className="detail-section-label">Universo relacionado</span>
@@ -288,8 +294,8 @@ function AnimeDetail() {
                             <p>Secuelas, precuelas, películas y otros animes conectados.</p>
                         </div>
                         <div className="related-anime-grid">
-                            {relations.map((relation) => (
-                                <Link className="related-anime-card" to={`/anime/${relation.id}`} key={`${relation.relationType}-${relation.id}`}>
+                            {relations.map((relation, index) => (
+                                <Link className="related-anime-card" to={`/anime/${relation.id}`} key={`${relation.relationType}-${relation.id}`} style={{ "--relation-index": index } as React.CSSProperties} viewTransition onClick={(event) => prepareAnimeCoverTransition(event.currentTarget.querySelector("img"), relation.id)}>
                                     <img src={relation.image} alt={relation.title} />
                                     <div>
                                         <span>{relationLabels[relation.relationType] || "Relacionado"}</span>
@@ -299,7 +305,7 @@ function AnimeDetail() {
                                 </Link>
                             ))}
                         </div>
-                    </section>
+                    </ScrollReveal>
                 ) : null}
             </section>
 

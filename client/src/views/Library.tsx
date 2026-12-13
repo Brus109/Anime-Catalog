@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Loading from "../components/Loading";
+import ScrollReveal from "../components/ScrollReveal";
+import { prepareAnimeCoverTransition } from "../utils/animeTransitions";
 import { getStoredAuthUser } from "../utils/authStorage";
 import { LibraryEntry, LibraryStatus, LIBRARY_STATUSES, LIBRARY_STATUS_LABELS } from "../types/library";
 import "../styles/Library.css";
@@ -107,7 +109,7 @@ function Library() {
 
     return (
         <main className="library-page">
-            <section className="library-shell">
+            <ScrollReveal as="section" className="library-shell">
                 <header className="library-header">
                     <div>
                         <span className="library-kicker">Tu biblioteca</span>
@@ -118,8 +120,8 @@ function Library() {
                 </header>
 
                 <div className="library-sections">
-                    {groupedEntries.map(({ status, entries: sectionEntries }) => (
-                        <section className="library-section" key={status}>
+                    {groupedEntries.map(({ status, entries: sectionEntries }, index) => (
+                        <ScrollReveal as="section" className="library-section" key={status} delay={index * 90}>
                             <div className="library-section-heading">
                                 <div>
                                     <span>{LIBRARY_STATUS_LABELS[status]}</span>
@@ -133,7 +135,7 @@ function Library() {
                                 <div className="library-grid">
                                     {sectionEntries.map((entry) => (
                                         <article className="library-card" key={entry.animeId}>
-                                            <Link to={`/anime/${entry.animeId}`} className="library-card-image-link">
+                                            <Link to={`/anime/${entry.animeId}`} className="library-card-image-link" viewTransition onClick={(event) => prepareAnimeCoverTransition(event.currentTarget.querySelector("img"), entry.animeId)}>
                                                 <img src={entry.image} alt={entry.title} className="library-card-image" />
                                             </Link>
                                             <div className="library-card-copy">
@@ -154,10 +156,10 @@ function Library() {
                                     ))}
                                 </div>
                             )}
-                        </section>
+                        </ScrollReveal>
                     ))}
                 </div>
-            </section>
+            </ScrollReveal>
         </main>
     );
 }

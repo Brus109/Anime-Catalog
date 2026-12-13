@@ -24,11 +24,12 @@
 }
 
 .LoadingAnimationWrap {
-    width: 150px;
-    height: 150px;
+    width: 112px;
+    height: 112px;
+    opacity: 0.82;
 }
 
 .LoadingAnimation {
-    width: 150px;
-    height: 150px;
+    width: 112px;
+    height: 112px;
 }

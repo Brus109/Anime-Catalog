@@ -42,7 +42,7 @@ function Login() {
             const safeRedirect = redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//")
                 ? redirectTo
                 : "/";
-            navigate(safeRedirect);
+            navigate(safeRedirect, { viewTransition: true });
         } catch (err) {
             setError(err instanceof Error ? err.message : "No pudimos iniciar sesion.");
         } finally {
@@ -54,11 +54,10 @@ function Login() {
         <main className="AuthPage">
             <section className="AuthShell">
                 <div className="AuthIntroPanel">
-                    <span className="AuthEyebrow">Member access</span>
-                    <h1>Vuelve a tu catalogo sin perder el hilo.</h1>
+                    <span className="AuthEyebrow">Tu cuenta</span>
+                    <h1>Continúa donde te quedaste.</h1>
                     <p>
-                        Inicia sesion para guardar animes en tu biblioteca, retomar recomendaciones y mantener
-                        tu espacio de anime sincronizado.
+                        Inicia sesión para guardar animes en tu biblioteca y llevar el control de lo que ves.
                     </p>
                     <div className="AuthHighlights">
                         <div className="AuthHighlightCard">
@@ -66,22 +65,22 @@ function Login() {
                             <strong>Recupera lo que dejaste pendiente.</strong>
                         </div>
                         <div className="AuthHighlightCard">
-                            <span className="AuthLabel">Discover weekly</span>
-                            <strong>Recibe picks mas utiles y menos ruido.</strong>
+                            <span className="AuthLabel">Descubre</span>
+                            <strong>Encuentra tu próxima serie favorita.</strong>
                         </div>
                     </div>
                 </div>
 
                 <div className="AuthContainer">
                     <div className="AuthHeader">
-                        <span className="AuthBadge">Sign in</span>
+                        <span className="AuthBadge">Iniciar sesión</span>
                         <h2>Entra a tu cuenta</h2>
-                        <p>Usa tu correo y tu contrasena para continuar.</p>
+                        <p>Ingresa tu correo y contraseña.</p>
                     </div>
 
                     <form className="AuthForm" onSubmit={handleSubmit}>
                         <label className="FieldBlock">
-                            <span>Email</span>
+                            <span>Correo electrónico</span>
                             <input
                                 type="email"
                                 placeholder="tuemail@ejemplo.com"
@@ -93,11 +92,11 @@ function Login() {
                         </label>
 
                         <label className="FieldBlock">
-                            <span>Password</span>
+                            <span>Contraseña</span>
                             <div className="PasswordField">
                                 <input
                                     type={showPassword ? "text" : "password"}
-                                    placeholder="Minimo 6 caracteres"
+                                    placeholder="Tu contraseña"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     required
@@ -110,7 +109,7 @@ function Login() {
                                     {showPassword ? "Ocultar" : "Mostrar"}
                                 </button>
                             </div>
-                            <small>Tu sesion se valida de forma segura desde el backend.</small>
+                            <small>Usa la contraseña de tu cuenta.</small>
                         </label>
 
                         {error ? <p className="AuthMessage error">{error}</p> : null}
@@ -122,8 +121,8 @@ function Login() {
 
                     <div className="AuthFooter">
                         <span>
-                            Aun no tienes cuenta?{" "}
-                            <Link to="/auth/signup" className="AuthLink">Crear cuenta</Link>
+                            ¿Aún no tienes cuenta?{" "}
+                            <Link to="/auth/signup" className="AuthLink" viewTransition>Crear cuenta</Link>
                         </span>
                     </div>
                 </div>

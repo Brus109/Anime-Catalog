@@ -1,28 +1,60 @@
-body {
-  margin: 0;
-  font-family: "Segoe UI", "Aptos", "Trebuchet MS", sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  background:
-    radial-gradient(circle at top, rgba(45, 212, 191, 0.12), transparent 28%),
-    linear-gradient(180deg, #08111f 0%, #101828 38%, #0f172a 100%);
-  color: #f8fafc;
-  min-width: 320px;
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+  --ink-950: #080b12;
+  --ink-900: #0d111a;
+  --ink-850: #111724;
+  --ink-800: #172031;
+  --paper: #f3f4ef;
+  --muted: #9ba5b5;
+  --muted-bright: #c6cdd7;
+  --line: rgba(217, 224, 235, 0.13);
+  --line-strong: rgba(217, 224, 235, 0.24);
+  --accent: #f2775c;
+  --accent-soft: #ffb29c;
+  --accent-deep: #a94337;
+  --success: #8fd0b5;
+  --shadow: 0 24px 70px rgba(0, 0, 0, 0.3);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --radius-lg: 28px;
+  --radius-md: 18px;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: var(--ink-950); }
+body { min-width: 320px; margin: 0; color: var(--paper); background: radial-gradient(circle at 10% -5%, rgba(242, 119, 92, 0.14), transparent 28rem), radial-gradient(circle at 90% 20%, rgba(72, 95, 131, 0.12), transparent 30rem), var(--ink-950); font-family: "DM Sans", sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body::before { position: fixed; inset: 0; z-index: -1; pointer-events: none; content: ""; opacity: 0.035; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"); }
+h1, h2, h3, h4, button, input, select { font-family: "Space Grotesk", "DM Sans", sans-serif; }
+button, input, select { font: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 3px; }
+a { color: inherit; }
+#root { min-height: 100dvh; }
 
-#root {
-  min-height: 100dvh;
+.scroll-reveal {
+  opacity: 0;
+  transform: translate3d(0, 42px, 0) scale(0.975);
+  transition: opacity 700ms var(--ease-out), transform 800ms var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
 }
+.scroll-reveal.is-revealed { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 
-a {
-  color: inherit;
-}
+.route-stage { min-height: 1px; animation: route-enter 520ms var(--ease-out) both; }
+.route-stage.route-stage-pop { animation-name: route-return; }
+html.has-view-transitions .route-stage { animation: none; }
+html.has-view-transitions .route-stage.route-stage-pop { animation: route-return 360ms var(--ease-out) both; }
+@keyframes route-enter { from { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.99); } to { opacity: 1; transform: none; } }
+@keyframes route-return { from { opacity: 0; transform: translate3d(0, -16px, 0) scale(0.99); } to { opacity: 1; transform: none; } }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+::view-transition-group(*) { animation-duration: 720ms; animation-timing-function: cubic-bezier(0.2, 0.75, 0.2, 1); }
+::view-transition-old(root) { animation: page-snapshot-out 240ms ease both; }
+::view-transition-new(root) { animation: page-snapshot-in 480ms cubic-bezier(0.2, 0.75, 0.2, 1) both; }
+@keyframes page-snapshot-out { to { opacity: 0; } }
+@keyframes page-snapshot-in { from { opacity: 0.35; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .scroll-reveal { opacity: 1 !important; transform: none !important; will-change: auto; }
+  .route-stage, html.has-view-transitions .route-stage.route-stage-pop { animation: none !important; }
+  ::view-transition-group(*), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.01ms !important; }
 }

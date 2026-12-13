@@ -211,3 +211,19 @@
         height: 140px;
     }
 }
+
+/* Search as a focused catalogue tool, not a dashboard form. */
+.search-page { min-height: calc(100dvh - 76px); padding: 1.8rem 0 4rem; }
+.search-hero { border-color: var(--line); border-radius: 22px; background: linear-gradient(120deg, rgba(17,23,36,0.98), rgba(13,17,26,0.92)); box-shadow: var(--shadow); }
+.search-kicker, .search-hero-note span, .search-empty-state span, .result-label { color: var(--accent-soft); }
+.search-hero h1 { color: var(--paper); }
+.search-hero p, .search-hero-note strong, .search-empty-state p { color: var(--muted-bright); }
+.search-hero-note, .advanced-search-panel, .search-empty-state { border-color: var(--line); border-radius: 16px; background: rgba(255,255,255,0.035); }
+.advanced-search-form input, .advanced-search-form select { border-color: var(--line); border-radius: 10px; background: var(--ink-850); color: var(--paper); }
+.advanced-search-form input:focus, .advanced-search-form select:focus { border-color: rgba(242,119,92,0.55); outline: none; box-shadow: 0 0 0 3px rgba(242,119,92,0.1); }
+.advanced-search-submit { border-radius: 10px; background: var(--accent); color: #21100d; transition: transform 180ms ease, background-color 180ms ease; }
+.advanced-search-submit:hover { background: var(--accent-soft); transform: translateY(-2px); }
+.advanced-result-card { border-color: var(--line); border-radius: 16px; background: rgba(17,23,36,0.78); transition: transform 220ms var(--ease-out), border-color 220ms ease; }
+.advanced-result-card:hover { transform: translateY(-3px); border-color: rgba(242,119,92,0.42); }
+.advanced-result-card a { color: var(--accent-soft); }
+.search-pagination button { border-color: var(--line); border-radius: 10px; background: var(--ink-850); color: var(--muted-bright); }

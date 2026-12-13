@@ -7,6 +7,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Anime } from '../types/anime';
 import { fetchJsonCached } from '../utils/apiCache';
 import { clearStoredAuthUser, getStoredAuthUser, StoredAuthUser, subscribeToAuthChanges } from '../utils/authStorage';
+import { prepareAnimeCoverTransition } from '../utils/animeTransitions';
 
 const Navbar = () => {
     const navigate = useNavigate();
@@ -17,9 +18,26 @@ const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
     const [error, setError] = useState('');
     const [authUser, setAuthUser] = useState<StoredAuthUser | null>(() => getStoredAuthUser());
+    const [isScrolled, setIsScrolled] = useState(() => window.scrollY > 18);
     const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
     const searchRef = useRef<HTMLDivElement | null>(null);
     const accountMenuRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        let frame = 0;
+        const onScroll = () => {
+            if (frame) return;
+            frame = window.requestAnimationFrame(() => {
+                setIsScrolled(window.scrollY > 18);
+                frame = 0;
+            });
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        return () => {
+            window.removeEventListener("scroll", onScroll);
+            if (frame) window.cancelAnimationFrame(frame);
+        };
+    }, []);
 
     useEffect(() => {
         if (!query.trim()) {
@@ -84,11 +102,12 @@ const Navbar = () => {
         });
     }, []);
 
-    const handleSelectAnime = (animeId: number) => {
+    const handleSelectAnime = (animeId: number, image: HTMLImageElement | null) => {
+        prepareAnimeCoverTransition(image, animeId);
         setQuery('');
         setResults([]);
         setIsOpen(false);
-        navigate(`/anime/${animeId}`);
+        navigate(`/anime/${animeId}`, { viewTransition: true });
     };
 
     const handleLogout = () => {
@@ -100,13 +119,13 @@ const Navbar = () => {
     const userLabel = authUser?.email?.split("@")[0] || "Cuenta";
 
     return (
-        <nav className='navbar'>
+        <nav className={`navbar${isScrolled ? " is-scrolled" : ""}`}>
             <div className='navbar-left'>
-                <Link to="/" className="logo">
+                <Link to="/" className="logo" viewTransition>
                     <img src={logo} alt="AnimeRep" />
                     <div className="logo-block">
                         <span className="logo-text">AnimeRep</span>
-                        <span className="logo-subtitle">anime picks worth opening</span>
+                        <span className="logo-subtitle">Descubre tu próximo anime</span>
                     </div>
                 </Link>
             </div>
@@ -118,7 +137,7 @@ const Navbar = () => {
                             <FontAwesomeIcon icon={faMagnifyingGlass} className="search-icon" />
                             <input
                                 type="text"
-                                placeholder='Busca por titulo o temporada'
+                                placeholder='Buscar anime por título'
                                 className='search-input'
                                 value={query}
                                 onChange={(event) => setQuery(event.target.value)}
@@ -143,7 +162,7 @@ const Navbar = () => {
                                                 <button
                                                     type="button"
                                                     className="search-result"
-                                                    onClick={() => handleSelectAnime(anime.id)}
+                                                    onClick={(event) => handleSelectAnime(anime.id, event.currentTarget.querySelector("img"))}
                                                 >
                                                     <img src={anime.image} alt={anime.title} className="search-result-image" />
                                                     <span className="search-result-copy">
@@ -162,6 +181,7 @@ const Navbar = () => {
                         <li>
                             <Link
                                 to="/library"
+                                viewTransition
                                 className={location.pathname === "/library" ? "nav-item nav-link active" : "nav-item nav-link muted"}
                             >
                                 <FontAwesomeIcon icon={faBookmark}/>
@@ -172,19 +192,21 @@ const Navbar = () => {
                     <li>
                         <Link
                             to="/search"
+                            viewTransition
                             className={location.pathname === "/search" ? "nav-item nav-link active" : "nav-item nav-link muted"}
                         >
                             <FontAwesomeIcon icon={faSliders} />
-                            <span>Busqueda avanzada</span>
+                            <span>Búsqueda avanzada</span>
                         </Link>
                     </li>
                     <li>
                         <Link
                             to="/recommendations"
+                            viewTransition
                             className={location.pathname === "/recommendations" ? "nav-item nav-link active" : "nav-item nav-link muted"}
                         >
                             <FontAwesomeIcon icon={faStar} />
-                            <span>Recommendations</span>
+                            <span>Recomendaciones</span>
                         </Link>
                     </li>
                     <li>
@@ -212,7 +234,7 @@ const Navbar = () => {
                                 ) : null}
                             </div>
                         ) : (
-                            <Link to="/auth/signin" className="SignIn">Sign In</Link>
+                            <Link to="/auth/signin" className="SignIn" viewTransition>Iniciar sesión</Link>
                         )}
                     </li>
                 </ul>

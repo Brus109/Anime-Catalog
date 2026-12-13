@@ -43,34 +43,33 @@ function SignUp() {
         <main className="AuthPage">
             <section className="AuthShell reverse">
                 <div className="AuthIntroPanel">
-                    <span className="AuthEyebrow">New account</span>
-                    <h1>Crea un espacio propio para seguir series con mas orden.</h1>
+                    <span className="AuthEyebrow">Únete a AnimeRep</span>
+                    <h1>Tu próxima historia empieza aquí.</h1>
                     <p>
-                        Registra tu cuenta para empezar a guardar favoritos, explorar mejores picks
-                        y preparar un perfil listo para crecer con el proyecto.
+                        Crea una cuenta para organizar los animes que quieres ver y descubrir nuevas series.
                     </p>
                     <div className="AuthHighlights">
                         <div className="AuthHighlightCard">
-                            <span className="AuthLabel">Favorites</span>
-                            <strong>Guarda lo que vale la pena volver a abrir.</strong>
+                            <span className="AuthLabel">Tu biblioteca</span>
+                            <strong>Guarda animes para verlos cuando quieras.</strong>
                         </div>
                         <div className="AuthHighlightCard">
-                            <span className="AuthLabel">Ready to grow</span>
-                            <strong>La base queda lista para perfil, listas y recomendaciones.</strong>
+                            <span className="AuthLabel">A tu gusto</span>
+                            <strong>Explora y organiza tus series favoritas.</strong>
                         </div>
                     </div>
                 </div>
 
                 <div className="AuthContainer">
                     <div className="AuthHeader">
-                        <span className="AuthBadge">Sign up</span>
+                        <span className="AuthBadge">Crear cuenta</span>
                         <h2>Crea tu cuenta</h2>
-                        <p>Solo necesitamos un correo y una contrasena segura.</p>
+                        <p>Regístrate con tu correo y una contraseña.</p>
                     </div>
 
                     <form className="AuthForm" onSubmit={handleSubmit}>
                         <label className="FieldBlock">
-                            <span>Email</span>
+                            <span>Correo electrónico</span>
                             <input
                                 type="email"
                                 placeholder="tuemail@ejemplo.com"
@@ -78,15 +77,15 @@ function SignUp() {
                                 onChange={(e) => setEmail(e.target.value)}
                                 required
                             />
-                            <small>Usaremos este correo para autenticacion y recuperacion.</small>
+                            <small>Lo usaremos para iniciar sesión.</small>
                         </label>
 
                         <label className="FieldBlock">
-                            <span>Password</span>
+                            <span>Contraseña</span>
                             <div className="PasswordField">
                                 <input
                                     type={showPassword ? "text" : "password"}
-                                    placeholder="Minimo 6 caracteres"
+                                    placeholder="Mínimo 6 caracteres"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     minLength={6}
@@ -100,7 +99,7 @@ function SignUp() {
                                     {showPassword ? "Ocultar" : "Mostrar"}
                                 </button>
                             </div>
-                            <small>Elige una contrasena con al menos 6 caracteres.</small>
+                            <small>Debe tener al menos 6 caracteres.</small>
                         </label>
 
                         {error ? <p className="AuthMessage error">{error}</p> : null}
@@ -113,8 +112,8 @@ function SignUp() {
 
                     <div className="AuthFooter">
                         <span>
-                            Ya tienes cuenta?{" "}
-                            <Link to="/auth/signin" className="AuthLink">Inicia sesion</Link>
+                            ¿Ya tienes cuenta?{" "}
+                            <Link to="/auth/signin" className="AuthLink" viewTransition>Inicia sesion</Link>
                         </span>
                     </div>
                 </div>

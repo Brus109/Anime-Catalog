@@ -1,10 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import AnimeCarousel from "../components/AnimeCarousel";
 import {Anime} from "../types/anime";
 import { fetchJsonCached } from "../utils/apiCache";
+import { useScrollParallax } from "../hooks/useScrollParallax";
+import { prepareAnimeCoverTransition } from "../utils/animeTransitions";
 import "../styles/Home.css";
 
 function Home(){
+    const featuredPanelRef = useScrollParallax<HTMLDivElement>(0.1);
     const hasFetched = useRef(false);
     const [popular, setPopular] = useState<Anime[]>([]);
     const [season, setSeason] = useState<Anime[]>([]);
@@ -98,13 +102,13 @@ function Home(){
             <main className="home-page">
                 <section className="home-hero compact">
                     <div className="hero-copy">
-                        <span className="hero-eyebrow">Catalog unavailable</span>
-                        <h1>La portada necesita datos antes de poder lucirse.</h1>
+                        <span className="hero-eyebrow">Catálogo no disponible</span>
+                        <h1>No pudimos cargar los animes.</h1>
                         <p>{error}</p>
                     </div>
                     <div className="status-card error">
                         <span className="status-label">Error de carga</span>
-                        <strong>Revisa que el backend este corriendo en `http://localhost:5000`.</strong>
+                        <strong>Inténtalo de nuevo en unos momentos.</strong>
                     </div>
                 </section>
             </main>
@@ -115,20 +119,23 @@ function Home(){
         <main className="home-page">
             <section className="home-hero">
                 <div className="hero-copy">
-                    <span className="hero-eyebrow">Curated anime catalog</span>
-                    <h1>Encuentra estrenos, favoritos y series con una portada que por fin tiene presencia.</h1>
+                    <span className="hero-eyebrow">Catálogo de anime</span>
+                    <h1>Descubre tu próximo anime favorito.</h1>
                     <p>
-                        Explora selecciones populares, lo mejor de la temporada y los proximos lanzamientos
-                        desde una interfaz mas clara, mas ligera y mucho mas facil de recorrer.
+                        Explora los títulos más populares, los estrenos de temporada y nuevas historias.
                     </p>
+                    <div className="hero-actions">
+                        {featuredAnime ? <Link to={`/anime/${featuredAnime.id}`} className="hero-primary-action" viewTransition onClick={() => prepareAnimeCoverTransition(document.querySelector(".hero-artwork"), featuredAnime.id)}>Ver ficha destacada</Link> : null}
+                        <Link to="/search" className="hero-secondary-action" viewTransition>Explorar catálogo</Link>
+                    </div>
                     <div className="hero-stats">
                         <div className="status-card">
                             <span className="status-label">Disponible ahora</span>
-                            <strong>{featuredCount} titulos cargados</strong>
+                            <strong>{featuredCount} títulos disponibles</strong>
                         </div>
                         <div className="status-card muted">
                             <span className="status-label">Seccion destacada</span>
-                            <strong>{featuredAnime?.title || "Catalogo principal"}</strong>
+                            <strong>{featuredAnime?.title || "Catálogo"}</strong>
                         </div>
                     </div>
                     {error ? (
@@ -138,13 +145,13 @@ function Home(){
                         </div>
                     ) : null}
                 </div>
-                <div className="hero-panel">
+                <div className="hero-panel" ref={featuredPanelRef}>
                     {featuredAnime ? (
                         <>
                             <img src={featuredAnime.image} alt={featuredAnime.title} className="hero-artwork" />
                             <div className="hero-panel-overlay"></div>
                             <div className="hero-feature-card">
-                                <span className="feature-kicker">Featured now</span>
+                                <span className="feature-kicker">Destacado ahora</span>
                                 <h2>{featuredAnime.title}</h2>
                                 <p>
                                     {featuredAnime.synopsis?.slice(0, 180) || "Una seleccion destacada para empezar tu siguiente maraton."}
@@ -153,9 +160,9 @@ function Home(){
                         </>
                     ) : (
                         <div className="hero-feature-card fallback">
-                            <span className="feature-kicker">Catalog empty</span>
-                            <h2>Aun no hay animes para mostrar.</h2>
-                            <p>Cuando lleguen datos del backend, la portada mostrara aqui la serie principal.</p>
+                            <span className="feature-kicker">Catálogo vacío</span>
+                            <h2>Aún no hay títulos disponibles.</h2>
+                            <p>Vuelve pronto para descubrir nuevos animes.</p>
                         </div>
                     )}
                 </div>
@@ -164,17 +171,17 @@ function Home(){
             <section className="home-section-shell">
                 <AnimeCarousel
                     title="Popular ahora"
-                    description="Series que estan concentrando la atencion del catalogo."
+                    description="Los animes que más están viendo los fans."
                     animeList={popular}
                 />
                 <AnimeCarousel
                     title="Temporada en curso"
-                    description="Lo que esta saliendo esta semana y vale la pena seguir."
+                    description="Nuevos episodios y estrenos de esta temporada."
                     animeList={season}
                 />
                 <AnimeCarousel
-                    title="Proximamente"
-                    description="Lanzamientos que conviene tener en el radar."
+                    title="Próximamente"
+                    description="Animes que llegarán próximamente."
                     animeList={upcoming}
                 />
             </section>

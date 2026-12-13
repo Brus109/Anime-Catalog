@@ -260,6 +260,8 @@
     font-size: 1rem;
     line-height: 1.45;
     color: #f8fafc;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .detail-content-grid {
@@ -451,6 +453,22 @@
     line-height: 1.75;
 }
 
+.detail-hero.is-revealed .detail-poster { animation: detail-poster-enter 900ms var(--ease-out) both; }
+html.has-view-transitions .detail-hero.is-revealed .detail-poster { animation: none; }
+.detail-copy-column > * { opacity: 0; transform: translateY(24px); }
+.detail-hero.is-revealed .detail-copy-column > * { animation: detail-copy-enter 650ms var(--ease-out) both; }
+.detail-hero.is-revealed .detail-copy-column > *:nth-child(1) { animation-delay: 80ms; }
+.detail-hero.is-revealed .detail-copy-column > *:nth-child(2) { animation-delay: 150ms; }
+.detail-hero.is-revealed .detail-copy-column > *:nth-child(3) { animation-delay: 220ms; }
+.detail-hero.is-revealed .detail-copy-column > *:nth-child(4) { animation-delay: 290ms; }
+.detail-hero.is-revealed .detail-copy-column > *:nth-child(5) { animation-delay: 360ms; }
+.detail-hero.is-revealed .detail-copy-column > *:nth-child(6) { animation-delay: 430ms; }
+.detail-content-grid.is-revealed .detail-panel,
+.related-anime-section.is-revealed .related-anime-card { animation: detail-copy-enter 650ms var(--ease-out) both; }
+.related-anime-section.is-revealed .related-anime-card { animation-delay: calc(var(--relation-index, 0) * 55ms); }
+@keyframes detail-copy-enter { to { opacity: 1; transform: translateY(0); } }
+@keyframes detail-poster-enter { from { opacity: 0.65; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
+
 @media (max-width: 960px) {
     .detail-hero,
     .detail-content-grid {
@@ -498,3 +516,32 @@
         text-align: left;
     }
 }
+
+/* Shared editorial treatment for the detail view. */
+.anime-detail-page { min-height: calc(100dvh - 76px); padding: 1.5rem 0 4rem; }
+.anime-detail-shell { width: min(1160px, calc(100% - 2rem)); }
+.detail-hero { position: relative; isolation: isolate; overflow: hidden; border-color: var(--line); border-radius: 22px; background: linear-gradient(120deg, rgba(17,23,36,0.98), rgba(13,17,26,0.94)); box-shadow: var(--shadow); }
+.detail-hero::before { position: absolute; z-index: 0; inset: -24px; background-image: linear-gradient(100deg, rgba(13,17,26,0.97) 4%, rgba(13,17,26,0.84) 50%, rgba(13,17,26,0.62)), var(--detail-backdrop); background-position: center; background-size: cover; content: ""; filter: blur(18px) saturate(0.78); opacity: 0.58; pointer-events: none; transform: scale(1.04); }
+.detail-poster-column, .detail-copy-column { position: relative; z-index: 1; }
+.detail-hero.is-revealed::before { animation: detail-backdrop-enter 1100ms var(--ease-out) both; }
+.detail-eyebrow, .detail-section-label, .detail-fact-card span { color: var(--accent-soft); }
+.detail-title { color: var(--paper); }
+.detail-subtitle, .detail-panel p { color: var(--muted-bright); }
+.detail-chip, .detail-tag { border-color: var(--line); border-radius: 8px; background: rgba(255,255,255,0.045); color: var(--muted-bright); }
+.detail-library-button { border-color: rgba(242,119,92,0.45); background: var(--accent); color: #21100d; }
+.detail-library-button:hover { background: var(--accent-soft); }
+.detail-library-message { color: var(--success); }
+.detail-panel, .related-anime-section { border-color: var(--line); border-radius: 22px; background: rgba(17,23,36,0.72); box-shadow: 0 16px 40px rgba(0,0,0,0.16); }
+.detail-fact-card { border-color: var(--line); border-radius: 14px; background: rgba(255,255,255,0.035); box-shadow: none; }
+.detail-fact-card { min-width: 0; overflow: hidden; }
+.detail-fact-card strong { font-size: clamp(0.78rem, 1.3vw, 1rem); }
+.detail-list li { border-top-color: var(--line); }
+.related-anime-card { border-color: var(--line); border-radius: 14px; background: rgba(255,255,255,0.035); }
+.related-anime-card:hover { border-color: rgba(242,119,92,0.5); background: rgba(242,119,92,0.08); }
+.related-anime-card span, .related-anime-card small { color: var(--accent-soft); }
+.library-modal-backdrop { background: rgba(8,11,18,0.82); }
+.library-modal { border-color: var(--line-strong); border-radius: 20px; background: var(--ink-850); box-shadow: var(--shadow); }
+.library-status-option { border-color: var(--line); border-radius: 12px; }
+.library-status-option.selected { border-color: rgba(242,119,92,0.5); background: rgba(242,119,92,0.1); color: var(--paper); }
+.library-modal-confirm { background: var(--accent); color: #21100d; }
+@keyframes detail-backdrop-enter { from { opacity: 0; transform: scale(1.1); filter: blur(26px) saturate(0.65); } to { opacity: 0.58; transform: scale(1.04); filter: blur(18px) saturate(0.78); } }

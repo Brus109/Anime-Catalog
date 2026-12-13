@@ -5,6 +5,9 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import '../styles/AnimeCarousel.css';
 import {Anime} from "../types/anime";
+import ScrollReveal from "./ScrollReveal";
+import { CSSProperties } from "react";
+import { prepareAnimeCoverTransition } from "../utils/animeTransitions";
 
 type Props = {
   title: string;
@@ -14,10 +17,10 @@ type Props = {
 
 function AnimeCarousel({title, description, animeList}: Props){
     return (
-        <section className='carousel-section'>
+        <ScrollReveal as="section" className='carousel-section'>
             <div className="carousel-header">
                 <div>
-                    <span className="carousel-kicker">Collection</span>
+                    <span className="carousel-kicker">Selección</span>
                     <h2>{title}</h2>
                 </div>
                 {description ? <p>{description}</p> : null}
@@ -25,8 +28,8 @@ function AnimeCarousel({title, description, animeList}: Props){
 
             {animeList.length === 0 ? (
                 <div className="carousel-empty-state">
-                    <strong>Esta seccion todavia no tiene resultados.</strong>
-                    <p>Cuando el backend devuelva contenido, apareceran aqui los titulos disponibles.</p>
+                    <strong>Aún no hay animes para mostrar.</strong>
+                    <p>Vuelve pronto para ver nuevos títulos.</p>
                 </div>
             ) : (
                 <Swiper 
@@ -43,16 +46,16 @@ function AnimeCarousel({title, description, animeList}: Props){
                         1180: { slidesPerView: 4.25, spaceBetween: 22 }
                     }}
                 >
-                    {animeList.map((anime) => (
-                        <SwiperSlide key={anime.id}>
-                            <Link to={`/anime/${anime.id}`} className="slideCard">
+                    {animeList.map((anime, index) => (
+                        <SwiperSlide key={anime.id} style={{ "--card-index": index } as CSSProperties}>
+                            <Link to={`/anime/${anime.id}`} className="slideCard scroll-card" viewTransition onClick={(event) => prepareAnimeCoverTransition(event.currentTarget.querySelector("img"), anime.id)}>
                                 <div className="imageWrapper">
                                     <img src={anime.image} alt={anime.title} />
                                     <div className="gradientOverlay"></div>
                                     <div className="cardMeta">
                                         <span className="cardTag">Anime</span>
                                         <h3>{anime.title}</h3>
-                                        <p>{anime.synopsis?.slice(0, 88) || "Descubre mas detalles de esta serie en su ficha completa."}</p>
+                                        <p>{anime.synopsis?.slice(0, 88) || "Conoce más sobre este anime."}</p>
                                     </div>
                                 </div>
                             </Link>
@@ -60,7 +63,7 @@ function AnimeCarousel({title, description, animeList}: Props){
                     ))}
                 </Swiper>
             )}
-        </section>
+        </ScrollReveal>
     )
 
 }
