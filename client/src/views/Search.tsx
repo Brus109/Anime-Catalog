@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Anime } from "../types/anime";
 import Loading from "../components/Loading";
+import { fetchJsonCached } from "../utils/apiCache";
 import "../styles/Search.css";
 
 const GENRES = [
@@ -9,8 +10,13 @@ const GENRES = [
     "Adventure",
     "Comedy",
     "Drama",
+    "Ecchi",
     "Fantasy",
+    "Hentai",
     "Horror",
+    "Mahou Shoujo",
+    "Mecha",
+    "Music",
     "Mystery",
     "Romance",
     "Sci-Fi",
@@ -61,14 +67,12 @@ function Search() {
                 }
                 params.set("page", String(currentPage));
 
-                const res = await fetch(`http://localhost:5000/api/search?${params.toString()}`, {
-                    signal: controller.signal
-                });
-                const data = await res.json();
-
-                if (!res.ok) {
-                    throw new Error(data.error || "No pudimos completar la busqueda.");
-                }
+                const data = await fetchJsonCached<Anime[]>(
+                    `http://localhost:5000/api/search?${params.toString()}`,
+                    `advanced-search-${params.toString()}`,
+                    60 * 1000,
+                    controller.signal
+                );
 
                 setResults(Array.isArray(data) ? data : []);
             } catch (err) {

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import AnimeCarousel from "../components/AnimeCarousel";
 import {Anime} from "../types/anime";
+import { fetchJsonCached } from "../utils/apiCache";
 import "../styles/Home.css";
 
 function Home(){
@@ -21,14 +22,14 @@ function Home(){
                 setError("");
 
                 const [popularRes, seasonRes, upcomingRes] = await Promise.allSettled([
-                    fetch('http://localhost:5000/api/popular'),
-                    fetch('http://localhost:5000/api/season'),
-                    fetch('http://localhost:5000/api/upcoming')
+                    fetchJsonCached<Anime[]>('http://localhost:5000/api/popular', 'popular-v2', 5 * 60 * 1000),
+                    fetchJsonCached<Anime[]>('http://localhost:5000/api/season', 'season-v2', 5 * 60 * 1000),
+                    fetchJsonCached<Anime[]>('http://localhost:5000/api/upcoming', 'upcoming-v2', 5 * 60 * 1000)
                 ]);
 
                 const responses = [popularRes, seasonRes, upcomingRes];
                 const hasAnySuccess = responses.some(
-                    (result) => result.status === "fulfilled" && result.value.ok
+                    (result) => result.status === "fulfilled"
                 );
 
                 if (!hasAnySuccess) {
@@ -36,9 +37,9 @@ function Home(){
                 }
 
                 const [popularData, seasonData, upcomingData] = await Promise.all([
-                    popularRes.status === "fulfilled" && popularRes.value.ok ? popularRes.value.json() : Promise.resolve([]),
-                    seasonRes.status === "fulfilled" && seasonRes.value.ok ? seasonRes.value.json() : Promise.resolve([]),
-                    upcomingRes.status === "fulfilled" && upcomingRes.value.ok ? upcomingRes.value.json() : Promise.resolve([])
+                    popularRes.status === "fulfilled" ? Promise.resolve(popularRes.value) : Promise.resolve([]),
+                    seasonRes.status === "fulfilled" ? Promise.resolve(seasonRes.value) : Promise.resolve([]),
+                    upcomingRes.status === "fulfilled" ? Promise.resolve(upcomingRes.value) : Promise.resolve([])
                 ]);
 
                 setPopular(popularData);
@@ -46,9 +47,9 @@ function Home(){
                 setUpcoming(upcomingData);
 
                 const failedSections = [
-                    popularRes.status !== "fulfilled" || !popularRes.value.ok ? "popular" : null,
-                    seasonRes.status !== "fulfilled" || !seasonRes.value.ok ? "season" : null,
-                    upcomingRes.status !== "fulfilled" || !upcomingRes.value.ok ? "upcoming" : null
+                    popularRes.status !== "fulfilled" ? "popular" : null,
+                    seasonRes.status !== "fulfilled" ? "season" : null,
+                    upcomingRes.status !== "fulfilled" ? "upcoming" : null
                 ].filter(Boolean);
 
                 if (failedSections.length > 0) {

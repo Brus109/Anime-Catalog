@@ -16,13 +16,18 @@ export async function signup(req: Request, res: Response) {
         return res.status(400).json({ error: "Email y password son obligatorios." });
     }
 
-    const { data, error } = await authService.signup(email, password);
+    try {
+        const { data, error } = await authService.signup(email, password);
 
-    if (error) {
-        return res.status(400).json({ error: error.message });
+        if (error) {
+            return res.status(400).json({ error: error.message });
+        }
+
+        return res.status(201).json(data);
+    } catch (error) {
+        console.error("Signup database error:", error);
+        return res.status(500).json({ error: "No pudimos crear la cuenta." });
     }
-
-    return res.json(data);
 }
 
 export async function login(req: Request, res: Response) {
@@ -32,11 +37,16 @@ export async function login(req: Request, res: Response) {
         return res.status(400).json({ error: "Email y password son obligatorios." });
     }
 
-    const { data, error } = await authService.login(email, password);
+    try {
+        const { data, error } = await authService.login(email, password);
 
-    if (error) {
-        return res.status(400).json({ error: error.message });
+        if (error) {
+            return res.status(401).json({ error: error.message });
+        }
+
+        return res.json(data);
+    } catch (error) {
+        console.error("Login database error:", error);
+        return res.status(500).json({ error: "No pudimos iniciar sesion." });
     }
-
-    return res.json(data);
 }

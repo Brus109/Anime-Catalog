@@ -1,0 +1,185 @@
+.library-page {
+    min-height: calc(100dvh - 88px);
+    padding: 2rem 0 5rem;
+}
+
+.library-shell {
+    width: min(1180px, calc(100% - 2rem));
+    margin: 0 auto;
+}
+
+.library-header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: 2rem 0 2.5rem;
+}
+
+.library-kicker,
+.library-section-heading span {
+    color: #5eead4;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.library-header h1 {
+    max-width: 720px;
+    margin: 0.8rem 0 0;
+    color: #f8fafc;
+    font-size: clamp(2.2rem, 5vw, 4.8rem);
+    line-height: 0.98;
+    letter-spacing: -0.06em;
+}
+
+.library-header p {
+    margin: 1rem 0 0;
+    color: rgba(226, 232, 240, 0.72);
+    line-height: 1.7;
+}
+
+.library-count {
+    flex-shrink: 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgba(94, 234, 212, 0.2);
+    border-radius: 999px;
+    background: rgba(13, 148, 136, 0.12);
+    color: #ccfbf1;
+}
+
+.library-sections {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.library-section {
+    padding: 1.5rem;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 30px;
+    background: rgba(15, 23, 42, 0.62);
+}
+
+.library-section-heading {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+}
+
+.library-section-heading h2 {
+    margin: 0.35rem 0 0;
+    color: #f8fafc;
+    font-size: 1.6rem;
+}
+
+.library-section-empty {
+    margin: 0;
+    padding: 1.25rem;
+    border: 1px dashed rgba(148, 163, 184, 0.2);
+    border-radius: 18px;
+    color: rgba(226, 232, 240, 0.6);
+}
+
+.library-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+}
+
+.library-card {
+    overflow: hidden;
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    border-radius: 22px;
+    background: rgba(2, 6, 23, 0.52);
+}
+
+.library-card-image-link {
+    display: block;
+    aspect-ratio: 2 / 3;
+}
+
+.library-card-image {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.library-card-copy {
+    display: grid;
+    gap: 0.65rem;
+    padding: 0.9rem;
+}
+
+.library-card-copy h3 {
+    min-height: 2.7em;
+    margin: 0;
+    color: #f8fafc;
+    font-size: 0.98rem;
+    line-height: 1.35;
+}
+
+.library-card-copy select {
+    width: 100%;
+    min-height: 36px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 10px;
+    background: #172033;
+    color: #e2e8f0;
+}
+
+.library-remove-button {
+    border: 0;
+    background: transparent;
+    color: #fda4af;
+    cursor: pointer;
+    font-size: 0.78rem;
+    text-align: left;
+}
+
+.library-remove-button:hover {
+    color: #fecdd3;
+}
+
+.library-empty-state {
+    margin-top: 4rem;
+    padding: 2rem;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 30px;
+    background: rgba(15, 23, 42, 0.72);
+}
+
+.library-empty-state h1 {
+    max-width: 680px;
+    margin: 0.8rem 0;
+    color: #f8fafc;
+    font-size: clamp(2rem, 5vw, 4rem);
+    line-height: 1;
+}
+
+.library-empty-state p {
+    color: rgba(226, 232, 240, 0.72);
+}
+
+.library-primary-link {
+    display: inline-flex;
+    margin-top: 0.75rem;
+    padding: 0.8rem 1rem;
+    border-radius: 999px;
+    background: #2dd4bf;
+    color: #042f2e;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+@media (max-width: 700px) {
+    .library-header {
+        display: block;
+    }
+
+    .library-count {
+        display: inline-flex;
+        margin-top: 1.25rem;
+    }
+}

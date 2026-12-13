@@ -1,5 +1,5 @@
 import {Request, Response } from 'express';
-import { fetchPopularAnime, fetchSeasonAnime, fetchUpcomingAnime, fetchAnimeById, fetchAnimeRecommendations, searchAnime, UpstreamApiError } from '../services/jikanService';
+import { fetchPopularAnime, fetchSeasonAnime, fetchUpcomingAnime, fetchAnimeById, fetchAnimeRecommendations, searchAnime, UpstreamApiError } from '../services/animeService';
 
 function sendAnimeError(res: Response, error: unknown, fallbackMessage: string) {
     if (error instanceof UpstreamApiError) {

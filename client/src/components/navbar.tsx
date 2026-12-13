@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBookmark, faCircleUser, faMagnifyingGlass, faRightFromBracket, faSliders, faStar } from '@fortawesome/free-solid-svg-icons';
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Anime } from '../types/anime';
+import { fetchJsonCached } from '../utils/apiCache';
 import { clearStoredAuthUser, getStoredAuthUser, StoredAuthUser, subscribeToAuthChanges } from '../utils/authStorage';
 
 const Navbar = () => {
@@ -34,14 +35,12 @@ const Navbar = () => {
                 setIsLoading(true);
                 setError('');
 
-                const res = await fetch(`http://localhost:5000/api/search?q=${encodeURIComponent(query)}`, {
-                    signal: controller.signal
-                });
-                const data = await res.json();
-
-                if (!res.ok) {
-                    throw new Error(data.error || 'No pudimos buscar animes.');
-                }
+                const data = await fetchJsonCached<Anime[]>(
+                    `http://localhost:5000/api/search?q=${encodeURIComponent(query)}`,
+                    `navbar-search-${query.trim().toLowerCase()}`,
+                    30 * 1000,
+                    controller.signal
+                );
 
                 setResults(Array.isArray(data) ? data : []);
                 setIsOpen(true);
@@ -159,10 +158,17 @@ const Navbar = () => {
                         ) : null}
                         </div>
                     </li>
-                    <li className="nav-item muted">
-                        <FontAwesomeIcon icon={faBookmark}/>
-                        <span>Watchlist</span>
-                    </li>
+                    {authUser ? (
+                        <li>
+                            <Link
+                                to="/library"
+                                className={location.pathname === "/library" ? "nav-item nav-link active" : "nav-item nav-link muted"}
+                            >
+                                <FontAwesomeIcon icon={faBookmark}/>
+                                <span>Biblioteca</span>
+                            </Link>
+                        </li>
+                    ) : null}
                     <li>
                         <Link
                             to="/search"

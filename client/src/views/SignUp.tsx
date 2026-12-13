@@ -29,7 +29,7 @@ function SignUp() {
                 throw new Error(data.error || "No pudimos crear la cuenta.");
             }
 
-            setSuccess("Cuenta creada. Revisa tu correo si Supabase requiere confirmacion.");
+            setSuccess("Cuenta creada correctamente. Ya puedes iniciar sesion.");
             setEmail("");
             setPassword("");
         } catch (err) {

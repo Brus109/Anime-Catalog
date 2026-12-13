@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Anime, AnimeRecommendation } from "../types/anime";
 import Loading from "../components/Loading";
+import { fetchJsonCached } from "../utils/apiCache";
 import "../styles/Recommendations.css";
 
 type AnimeSource = Pick<Anime, "id" | "title" | "image">;
@@ -117,12 +118,11 @@ function Recommendations() {
                 setError("");
                 setRecommendations([]);
 
-                const res = await fetch(`http://localhost:5000/api/anime/${selectedAnimeId}/recommendations`);
-                const data = await res.json();
-
-                if (!res.ok) {
-                    throw new Error(data.error || "No pudimos cargar recomendaciones.");
-                }
+                const data = await fetchJsonCached<AnimeRecommendation[]>(
+                    `http://localhost:5000/api/anime/${selectedAnimeId}/recommendations`,
+                    `recommendations-${selectedAnimeId}`,
+                    5 * 60 * 1000
+                );
 
                 if (isMounted) {
                     setRecommendations(Array.isArray(data) ? data : []);
@@ -159,14 +159,12 @@ function Recommendations() {
                 setIsSearching(true);
                 setSearchError("");
 
-                const res = await fetch(`http://localhost:5000/api/search?q=${encodeURIComponent(searchQuery)}`, {
-                    signal: controller.signal
-                });
-                const data = await res.json();
-
-                if (!res.ok) {
-                    throw new Error(data.error || "No pudimos buscar animes.");
-                }
+                const data = await fetchJsonCached<AnimeSource[]>(
+                    `http://localhost:5000/api/search?q=${encodeURIComponent(searchQuery)}`,
+                    `search-${searchQuery.trim().toLowerCase()}`,
+                    30 * 1000,
+                    controller.signal
+                );
 
                 setSearchResults(Array.isArray(data) ? data : []);
             } catch (err) {
@@ -303,7 +301,7 @@ function Recommendations() {
                             <span className="highlight-label">No disponible</span>
                             <h2>No se pudieron cargar recomendaciones ahora mismo.</h2>
                             <p>
-                                {error.includes("Jikan timeout")
+                                {error.includes("AniList timeout")
                                     ? "El servicio externo de recomendaciones no respondio a tiempo. Puedes reintentarlo en unos segundos."
                                     : error}
                             </p>
@@ -345,7 +343,7 @@ function Recommendations() {
                                         </span>
                                         <h2>{anime.title}</h2>
                                         <div className="recommendation-meta">
-                                            <span>{anime.votes ? `${anime.votes} votos en Jikan` : "Relacion disponible"}</span>
+                                            <span>{anime.votes ? `${anime.votes} votos` : "Relacion disponible"}</span>
                                         </div>
                                         <div className="recommendation-actions">
                                             <Link to={`/anime/${anime.id}`} className="recommendation-link">

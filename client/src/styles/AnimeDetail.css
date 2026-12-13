@@ -30,10 +30,12 @@
 
 .detail-poster-column {
     display: flex;
+    align-self: start;
 }
 
 .detail-poster-frame {
     width: 100%;
+    aspect-ratio: 2 / 3;
     border-radius: 30px;
     overflow: hidden;
     background: rgba(15, 23, 42, 0.7);
@@ -42,12 +44,13 @@
 .detail-poster {
     width: 100%;
     height: 100%;
-    min-height: 480px;
+    min-height: 0;
     object-fit: cover;
     display: block;
 }
 
 .detail-copy-column {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -64,10 +67,12 @@
 
 .detail-title {
     margin: 0.9rem 0 0.5rem;
-    max-width: 10ch;
-    font-size: clamp(2.8rem, 6vw, 5.4rem);
-    line-height: 0.95;
+    max-width: 24ch;
+    font-size: clamp(2.2rem, 5vw, 5rem);
+    line-height: 1;
     letter-spacing: -0.05em;
+    overflow-wrap: anywhere;
+    hyphens: auto;
     color: #f8fafc;
 }
 
@@ -100,6 +105,122 @@
 .detail-chip-link {
     text-decoration: none;
     transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.detail-library-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 36px;
+    padding: 0 0.9rem;
+    border: 1px solid rgba(45, 212, 191, 0.36);
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(45, 212, 191, 0.24), rgba(15, 118, 110, 0.22));
+    color: #ccfbf1;
+    cursor: pointer;
+    font: inherit;
+}
+
+.detail-library-button:hover {
+    background: linear-gradient(135deg, rgba(45, 212, 191, 0.34), rgba(15, 118, 110, 0.3));
+}
+
+.detail-library-message {
+    align-self: center;
+    color: #99f6e4;
+    font-size: 0.88rem;
+}
+
+.library-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgba(2, 6, 23, 0.72);
+    backdrop-filter: blur(10px);
+}
+
+.library-modal {
+    width: min(100%, 500px);
+    padding: 1.6rem;
+    border: 1px solid rgba(94, 234, 212, 0.22);
+    border-radius: 28px;
+    background: linear-gradient(160deg, #111c31, #0f172a);
+    box-shadow: 0 30px 90px rgba(2, 6, 23, 0.5);
+}
+
+.library-modal h2 {
+    margin: 0.75rem 0 0.5rem;
+    color: #f8fafc;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    line-height: 1.05;
+}
+
+.library-modal p {
+    margin: 0;
+    color: rgba(226, 232, 240, 0.72);
+}
+
+.library-status-options {
+    display: grid;
+    gap: 0.6rem;
+    margin: 1.4rem 0;
+}
+
+.library-status-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 16px;
+    color: #e2e8f0;
+    cursor: pointer;
+}
+
+.library-status-option.selected {
+    border-color: rgba(45, 212, 191, 0.5);
+    background: rgba(13, 148, 136, 0.16);
+    color: #ccfbf1;
+}
+
+.library-status-option input {
+    accent-color: #2dd4bf;
+}
+
+.library-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.library-modal-cancel,
+.library-modal-confirm {
+    min-height: 42px;
+    padding: 0 1rem;
+    border-radius: 999px;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+}
+
+.library-modal-cancel {
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: transparent;
+    color: #cbd5e1;
+}
+
+.library-modal-confirm {
+    border: 0;
+    background: #2dd4bf;
+    color: #042f2e;
+}
+
+.library-modal-confirm:disabled {
+    cursor: wait;
+    opacity: 0.65;
 }
 
 .detail-chip-link:hover {
@@ -268,7 +389,7 @@
     }
 
     .detail-poster {
-        min-height: 360px;
+        aspect-ratio: 2 / 3;
     }
 
     .detail-fact-grid {

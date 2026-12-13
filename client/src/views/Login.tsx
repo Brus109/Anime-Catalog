@@ -1,10 +1,11 @@
 import { FormEvent, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import '../styles/Login.css';
 import { setStoredAuthUser } from "../utils/authStorage";
 
 function Login() {
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
@@ -37,7 +38,11 @@ function Login() {
                 });
             }
 
-            navigate("/");
+            const redirectTo = searchParams.get("redirect");
+            const safeRedirect = redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//")
+                ? redirectTo
+                : "/";
+            navigate(safeRedirect);
         } catch (err) {
             setError(err instanceof Error ? err.message : "No pudimos iniciar sesion.");
         } finally {
@@ -52,12 +57,12 @@ function Login() {
                     <span className="AuthEyebrow">Member access</span>
                     <h1>Vuelve a tu catalogo sin perder el hilo.</h1>
                     <p>
-                        Inicia sesion para guardar watchlists, retomar recomendaciones y mantener
+                        Inicia sesion para guardar animes en tu biblioteca, retomar recomendaciones y mantener
                         tu espacio de anime sincronizado.
                     </p>
                     <div className="AuthHighlights">
                         <div className="AuthHighlightCard">
-                            <span className="AuthLabel">Watchlists</span>
+                            <span className="AuthLabel">Biblioteca</span>
                             <strong>Recupera lo que dejaste pendiente.</strong>
                         </div>
                         <div className="AuthHighlightCard">
@@ -105,7 +110,7 @@ function Login() {
                                     {showPassword ? "Ocultar" : "Mostrar"}
                                 </button>
                             </div>
-                            <small>Tu sesion se valida desde el backend con Supabase.</small>
+                            <small>Tu sesion se valida de forma segura desde el backend.</small>
                         </label>
 
                         {error ? <p className="AuthMessage error">{error}</p> : null}

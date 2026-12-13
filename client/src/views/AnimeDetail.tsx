@@ -1,14 +1,77 @@
 import { Link, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faBookmark } from "@fortawesome/free-solid-svg-icons";
 import { Anime } from "../types/anime";
+import { LibraryStatus, LIBRARY_STATUS_LABELS, LIBRARY_STATUSES } from "../types/library";
+import { fetchJsonCached } from "../utils/apiCache";
+import { getStoredAuthUser, subscribeToAuthChanges, StoredAuthUser } from "../utils/authStorage";
 import Loading from "../components/Loading";
 import "../styles/AnimeDetail.css";
 
 function AnimeDetail() {
     const { id } = useParams();
+    const navigate = useNavigate();
     const [anime, setAnime] = useState<Anime | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
+    const [authUser, setAuthUser] = useState<StoredAuthUser | null>(() => getStoredAuthUser());
+    const [isLibraryModalOpen, setIsLibraryModalOpen] = useState(false);
+    const [libraryStatus, setLibraryStatus] = useState<LibraryStatus>("want_to_watch");
+    const [isSavingToLibrary, setIsSavingToLibrary] = useState(false);
+    const [libraryMessage, setLibraryMessage] = useState("");
+
+    useEffect(() => subscribeToAuthChanges(() => setAuthUser(getStoredAuthUser())), []);
+
+    const handleAddToLibrary = () => {
+        if (!authUser) {
+            const returnPath = id ? `/anime/${id}` : "/";
+            navigate(`/auth/signin?redirect=${encodeURIComponent(returnPath)}`);
+            return;
+        }
+
+        setLibraryMessage("");
+        setIsLibraryModalOpen(true);
+    };
+
+    const saveToLibrary = async () => {
+        if (!anime || !authUser?.accessToken) return;
+
+        try {
+            setIsSavingToLibrary(true);
+            setLibraryMessage("");
+            const response = await fetch("http://localhost:5000/api/library", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${authUser.accessToken}`
+                },
+                body: JSON.stringify({
+                    animeId: anime.id,
+                    title: anime.title,
+                    image: anime.image,
+                    status: libraryStatus
+                })
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "No pudimos agregar el anime a tu biblioteca.");
+            }
+
+            setIsLibraryModalOpen(false);
+            setLibraryMessage(`Guardado en ${LIBRARY_STATUS_LABELS[libraryStatus]}.`);
+        } catch (err) {
+            setLibraryMessage(err instanceof Error ? err.message : "No pudimos agregar el anime a tu biblioteca.");
+        } finally {
+            setIsSavingToLibrary(false);
+        }
+    };
+
+    useEffect(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    }, [id]);
 
     useEffect(() => {
         let isMounted = true;
@@ -24,12 +87,11 @@ function AnimeDetail() {
                 setIsLoading(true);
                 setError("");
 
-                const res = await fetch(`http://localhost:5000/api/anime/${id}`);
-                const data = await res.json();
-
-                if (!res.ok) {
-                    throw new Error(data.error || "No pudimos cargar este anime.");
-                }
+                const data = await fetchJsonCached<Anime>(
+                    `http://localhost:5000/api/anime/${id}`,
+                    `anime-detail-${id}`,
+                    10 * 60 * 1000
+                );
 
                 if (isMounted) {
                     setAnime(data);
@@ -114,9 +176,14 @@ function AnimeDetail() {
                         </div>
 
                         <div className="detail-chip-row">
+                            <button type="button" className="detail-library-button" onClick={handleAddToLibrary}>
+                                <FontAwesomeIcon icon={faBookmark} />
+                                Agregar a biblioteca
+                            </button>
                             <Link to={`/recommendations?anime=${anime.id}`} className="detail-chip detail-chip-link">
                                 Ver recomendaciones de esta serie
                             </Link>
+                            {libraryMessage ? <span className="detail-library-message">{libraryMessage}</span> : null}
                         </div>
                     </div>
                 </div>
@@ -162,6 +229,36 @@ function AnimeDetail() {
                     </aside>
                 </section>
             </section>
+
+            {isLibraryModalOpen ? (
+                <div className="library-modal-backdrop" role="presentation" onClick={() => setIsLibraryModalOpen(false)}>
+                    <section className="library-modal" role="dialog" aria-modal="true" aria-labelledby="library-modal-title" onClick={(event) => event.stopPropagation()}>
+                        <span className="detail-eyebrow">Tu biblioteca</span>
+                        <h2 id="library-modal-title">¿Dónde quieres guardar este anime?</h2>
+                        <p>Elige una sección para organizarlo en tu cuenta.</p>
+                        <div className="library-status-options">
+                            {LIBRARY_STATUSES.map((status) => (
+                                <label className={libraryStatus === status ? "library-status-option selected" : "library-status-option"} key={status}>
+                                    <input
+                                        type="radio"
+                                        name="library-status"
+                                        value={status}
+                                        checked={libraryStatus === status}
+                                        onChange={() => setLibraryStatus(status)}
+                                    />
+                                    <span>{LIBRARY_STATUS_LABELS[status]}</span>
+                                </label>
+                            ))}
+                        </div>
+                        <div className="library-modal-actions">
+                            <button type="button" className="library-modal-cancel" onClick={() => setIsLibraryModalOpen(false)}>Cancelar</button>
+                            <button type="button" className="library-modal-confirm" onClick={saveToLibrary} disabled={isSavingToLibrary}>
+                                {isSavingToLibrary ? "Guardando..." : "Guardar anime"}
+                            </button>
+                        </div>
+                    </section>
+                </div>
+            ) : null}
         </main>
     );
 }
