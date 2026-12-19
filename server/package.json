@@ -5,8 +5,13 @@
   "scripts": {
     "test": "node --require ts-node/register --test test/*.test.ts",
     "dev": "ts-node src/index.ts",
+    "dev:isolated": "ts-node src/devIsolated.ts",
+    "db:migrate:dev": "ts-node src/devIsolated.ts migrate",
+    "db:verify:dev": "ts-node src/devIsolated.ts verify",
     "build": "tsc",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "db:migrate": "ts-node src/db/migrate.ts",
+    "db:library-backfill": "ts-node src/db/backfillLibrary.ts"
   },
   "keywords": [],
   "author": "",

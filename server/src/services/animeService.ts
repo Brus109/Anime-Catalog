@@ -1,4 +1,5 @@
 import axios from 'axios';
+import type { ExternalId, Work, WorkFormat, WorkRelation, WorkSearchQuery, WorkSearchResult, WorkType } from '../types/work';
 
 export type AnimeListItem = {
     id: number;
@@ -13,6 +14,7 @@ export type AnimeDetail = {
     image: string;
     synopsis: string;
     episodes: number | null;
+    duration?: number | null;
     score: number | null;
     genres: string[];
     status: string | null;
@@ -161,6 +163,7 @@ export function mapAniListDetailResponse(payload: any): AnimeDetail {
         image: anime.coverImage?.large || anime.coverImage?.medium || '',
         synopsis: stripHtml(anime.description) || 'No synopsis available.',
         episodes: anime.episodes || null,
+        ...(typeof anime.duration === 'number' ? { duration: anime.duration } : {}),
         score: typeof anime.averageScore === 'number' ? anime.averageScore / 10 : null,
         genres: Array.isArray(anime.genres) ? anime.genres : [],
         status: anime.status || null,
@@ -218,6 +221,251 @@ export function mapAniListRelationsResponse(payload: any): AnimeRelation[] {
             format: relation.node.format || null
         }));
 }
+
+export function mapAniListWorkRelationsResponse(payload: any): WorkRelation[] {
+    const relations = payload?.Media?.relations?.edges
+        || payload?.data?.Media?.relations?.edges;
+
+    if (!Array.isArray(relations)) {
+        throw new UpstreamApiError('Invalid AniList relations response structure', 502);
+    }
+
+    return relations
+        .filter((relation: any) => relation.node?.type === 'ANIME' || relation.node?.type === 'MANGA')
+        .map((relation: any) => ({
+            relationType: relation.relationType || 'UNKNOWN',
+            work: mapAniListWork(relation.node)
+        } satisfies WorkRelation));
+}
+
+function fuzzyDate(value: any): string | null {
+    if (!value || typeof value !== 'object') return null;
+    const { year, month, day } = value;
+    if (!year) return null;
+    if (month == null) return String(year);
+    const monthValue = String(month).padStart(2, '0');
+    return day == null ? `${year}-${monthValue}` : `${year}-${monthValue}-${String(day).padStart(2, '0')}`;
+}
+
+/** AnimeRep presentation grouping is derived from AniList format + country; source values remain unchanged. */
+export function aniListPresentationFormat(format: unknown, countryOfOrigin: unknown): WorkFormat {
+    const sourceFormat = typeof format === 'string' ? format.toUpperCase() : 'UNKNOWN';
+    const country = typeof countryOfOrigin === 'string' ? countryOfOrigin.toUpperCase() : '';
+    if (sourceFormat === 'MANGA') {
+        if (country === 'KR') return 'MANHWA';
+        if (country === 'CN') return 'MANHUA';
+        if (country === 'JP') return 'MANGA';
+    }
+    if (sourceFormat === 'NOVEL') return 'NOVEL';
+    if (sourceFormat === 'ONE_SHOT') return 'ONE_SHOT';
+    return sourceFormat;
+}
+
+export function mapAniListWork(media: any): Work {
+    const type: WorkType = media?.type === 'ANIME' ? 'ANIME' : 'MANGA';
+    const id = media?.id;
+    const title = media?.title?.english || media?.title?.romaji || media?.title?.native || 'Untitled work';
+    const countryCode = typeof media?.countryOfOrigin === 'string' ? media.countryOfOrigin : null;
+    const staff = Array.isArray(media?.staff?.edges) ? media.staff.edges : [];
+    const authors = new Set<string>();
+    const illustrators = new Set<string>();
+    for (const edge of staff) {
+        const role = typeof edge?.role === 'string' ? edge.role.toLowerCase() : '';
+        const name = edge?.node?.name?.full;
+        if (typeof name !== 'string' || !name.trim()) continue;
+        if (role.includes('story') || role.includes('原作') || role.includes('original')) authors.add(name.trim());
+        if (role.includes('art') || role.includes('illustrat') || role.includes('作画')) illustrators.add(name.trim());
+    }
+    const work: Work = {
+        externalIds: Number.isSafeInteger(id) ? [{ provider: 'anilist', contentType: type, value: String(id) }] : [],
+        type,
+        format: typeof media?.format === 'string' ? media.format : 'UNKNOWN',
+        ...(countryCode ? { origin: { countryCode } } : {}),
+        title,
+        alternativeTitles: [...new Set([media?.title?.english, media?.title?.native, ...(Array.isArray(media?.synonyms) ? media.synonyms : [])]
+            .filter((value): value is string => typeof value === 'string' && value.trim().length > 0 && value !== title))],
+        coverImage: media?.coverImage?.extraLarge || media?.coverImage?.large || media?.coverImage?.medium || null,
+        bannerImage: typeof media?.bannerImage === 'string' ? media.bannerImage : null,
+        synopsis: stripHtml(media?.description) || null,
+        genres: Array.isArray(media?.genres) ? media.genres.filter((value: unknown): value is string => typeof value === 'string') : [],
+        tags: Array.isArray(media?.tags) ? media.tags.map((tag: any) => tag?.name).filter((value: unknown): value is string => typeof value === 'string') : [],
+        status: typeof media?.status === 'string' ? media.status : null,
+        score: typeof media?.averageScore === 'number' ? media.averageScore / 10 : null,
+        popularity: typeof media?.popularity === 'number' ? media.popularity : null
+    };
+    if (type === 'ANIME') {
+        work.anime = {
+            ...(typeof media?.episodes === 'number' || media?.episodes === null ? { episodes: media.episodes } : {}),
+            ...(typeof media?.duration === 'number' || media?.duration === null ? { durationMinutes: media.duration } : {}),
+            ...(typeof media?.season === 'string' ? { season: media.season.toLowerCase() } : {}),
+            ...(typeof media?.startDate?.year === 'number' ? { year: media.startDate.year } : {}),
+            studios: Array.isArray(media?.studios?.nodes) ? media.studios.nodes.map((studio: any) => studio?.name).filter((value: unknown): value is string => typeof value === 'string') : [],
+            airingStart: fuzzyDate(media?.startDate),
+            airingEnd: fuzzyDate(media?.endDate)
+        };
+    } else {
+        work.manga = {
+            ...(typeof media?.chapters === 'number' || media?.chapters === null ? { chapters: media.chapters } : {}),
+            ...(typeof media?.volumes === 'number' || media?.volumes === null ? { volumes: media.volumes } : {}),
+            authors: [...authors],
+            illustrators: [...illustrators],
+            publishingStart: fuzzyDate(media?.startDate),
+            publishingEnd: fuzzyDate(media?.endDate)
+        };
+    }
+    return work;
+}
+
+const WORK_FIELDS = `
+    id idMal type format countryOfOrigin
+    title { romaji english native }
+    synonyms
+    coverImage { extraLarge large medium }
+    bannerImage
+    description(asHtml: false)
+    status startDate { year month day } endDate { year month day }
+    averageScore popularity trending genres
+    tags { name }
+    episodes duration season
+    chapters volumes
+    studios { nodes { name } }
+    staff { edges { role node { name { full } } } }
+`;
+
+export interface AniListWorkOperations {
+    search(query: WorkSearchQuery): Promise<WorkSearchResult>;
+    details(id: ExternalId): Promise<Work | null>;
+    relations(id: ExternalId): Promise<WorkRelation[]>;
+    recommendations(id: ExternalId): Promise<Work[]>;
+    popular(type: WorkType, page?: number, format?: WorkFormat): Promise<WorkSearchResult>;
+    trending(type: WorkType, page?: number): Promise<WorkSearchResult>;
+}
+
+function readingFormatFilter(format: WorkFormat | undefined) {
+    if (format === 'MANHWA') return { format: 'MANGA', countryOfOrigin: 'KR' };
+    if (format === 'MANHUA') return { format: 'MANGA', countryOfOrigin: 'CN' };
+    if (format === 'MANGA') return { format: 'MANGA', countryOfOrigin: 'JP' };
+    if (format === 'NOVEL') return { format: 'NOVEL' };
+    if (format === 'ONE_SHOT') return { format: 'ONE_SHOT' };
+    return format ? { format } : {};
+}
+
+function mapWorkPage(payload: any, page: number): WorkSearchResult {
+    const media = payload?.Page?.media;
+    if (!Array.isArray(media)) throw new UpstreamApiError('Invalid AniList works response structure.', 502);
+    return {
+        works: media.map(mapAniListWork),
+        page,
+        hasNextPage: Boolean(payload?.Page?.pageInfo?.hasNextPage),
+        total: typeof payload?.Page?.pageInfo?.total === 'number' ? payload.Page.pageInfo.total : null
+    };
+}
+
+export async function searchAniListWorks(query: WorkSearchQuery): Promise<WorkSearchResult> {
+    const type = query.type === 'MANGA' ? 'MANGA' : 'ANIME';
+    const page = Math.max(1, Math.floor(query.page || 1));
+    const perPage = Math.min(50, Math.max(1, Math.floor(query.perPage || 24)));
+    const request = buildAniListSearchRequest({ ...query, type, page, perPage });
+    const cacheKey = `works-search:${JSON.stringify({ ...query, page, perPage })}`;
+    return getCachedOrFetch(cacheKey, LIST_CACHE_TTL_MS, async () => {
+        const payload = await requestAniList<any>(request.query, request.variables);
+        return mapWorkPage(payload, page);
+    });
+}
+
+export function buildAniListSearchRequest(query: WorkSearchQuery & { type: WorkType }): { query: string; variables: Record<string, unknown> } {
+    const formatFilters = query.type === 'MANGA' ? readingFormatFilter(query.format) : (query.format ? { format: query.format } : {});
+    return {
+        query: `
+            query ($page: Int!, $perPage: Int!, $type: MediaType!, $search: String, $genres: [String], $status: MediaStatus, $format: MediaFormat, $country: CountryCode, $sort: [MediaSort]!) {
+                Page(page: $page, perPage: $perPage) {
+                    pageInfo { total currentPage hasNextPage }
+                    media(type: $type, search: $search, genre_in: $genres, status: $status, format: $format, countryOfOrigin: $country, sort: $sort) {
+                        ${WORK_FIELDS}
+                    }
+                }
+            }
+        `,
+        variables: {
+            page: query.page || 1, perPage: query.perPage || 24, type: query.type,
+            ...(query.query?.trim() ? { search: query.query.trim() } : {}),
+            ...(query.genres?.length ? { genres: query.genres } : {}),
+            ...(query.status ? { status: query.status } : {}),
+            ...(formatFilters.format ? { format: formatFilters.format } : {}),
+            ...(formatFilters.countryOfOrigin ? { country: formatFilters.countryOfOrigin } : {}),
+            sort: ['POPULARITY_DESC']
+        }
+    };
+}
+
+export async function fetchAniListWork(id: ExternalId): Promise<Work | null> {
+    if (id.provider !== 'anilist' || (id.contentType !== 'ANIME' && id.contentType !== 'MANGA') || !/^\d+$/.test(id.value) || !Number.isSafeInteger(Number(id.value))) return null;
+    const cacheKey = `work:${id.contentType}:${id.value}`;
+    return getCachedOrFetch(cacheKey, DETAIL_CACHE_TTL_MS, async () => {
+        const payload = await requestAniList<any>(`query ($id: Int!, $type: MediaType!) { Media(id: $id, type: $type) { ${WORK_FIELDS} } }`, {
+            id: Number(id.value), type: id.contentType
+        });
+        if (!payload?.Media) throw new UpstreamApiError('Work detail was not found in AniList.', 404);
+        return mapAniListWork(payload.Media);
+    });
+}
+
+export async function fetchAniListWorkRelations(id: ExternalId): Promise<WorkRelation[]> {
+    const source = await fetchAniListWorkWithEdges(id, 'relations');
+    const edges = source?.relations?.edges;
+    if (!Array.isArray(edges)) return [];
+    return edges.filter((edge: any) => edge?.node?.type === 'ANIME' || edge?.node?.type === 'MANGA')
+        .map((edge: any) => ({ relationType: edge.relationType || 'UNKNOWN', work: mapAniListWork(edge.node) }));
+}
+
+export async function fetchAniListWorkRecommendations(id: ExternalId): Promise<Work[]> {
+    const source = await fetchAniListWorkWithEdges(id, 'recommendations');
+    const nodes = source?.recommendations?.nodes;
+    if (!Array.isArray(nodes)) return [];
+    return nodes.map((item: any) => item?.mediaRecommendation)
+        .filter((media: any) => media?.type === 'ANIME' || media?.type === 'MANGA')
+        .map(mapAniListWork);
+}
+
+async function fetchAniListWorkWithEdges(id: ExternalId, kind: 'relations' | 'recommendations'): Promise<any | null> {
+    if (id.provider !== 'anilist' || !/^\d+$/.test(id.value) || !Number.isSafeInteger(Number(id.value))) return null;
+    return getCachedOrFetch(`work:${id.contentType}:${id.value}:${kind}`, DETAIL_CACHE_TTL_MS, async () => {
+        const selection = kind === 'relations'
+            ? `relations { edges { relationType node { ${WORK_FIELDS} } } }`
+            : `recommendations(sort: RATING_DESC, perPage: 20) { nodes { rating mediaRecommendation { ${WORK_FIELDS} } } }`;
+        const payload = await requestAniList<any>(`query ($id: Int!, $type: MediaType!) { Media(id: $id, type: $type) { ${selection} } }`, {
+            id: Number(id.value), type: id.contentType
+        });
+        return payload?.Media ?? null;
+    });
+}
+
+async function fetchAniListRanked(type: WorkType, page: number, sort: 'POPULARITY_DESC' | 'TRENDING_DESC', format?: WorkFormat): Promise<WorkSearchResult> {
+    const requestedType = type === 'MANGA' ? 'MANGA' : 'ANIME';
+    const pageNumber = Math.max(1, Math.floor(page || 1));
+    const perPage = 24;
+    const formatFilters = requestedType === 'MANGA' ? readingFormatFilter(format) : (format ? { format } : {});
+    const cacheKey = `works-rank:${requestedType}:${pageNumber}:${sort}:${format || ''}`;
+    return getCachedOrFetch(cacheKey, LIST_CACHE_TTL_MS, async () => {
+    const payload = await requestAniList<any>(`
+        query ($page: Int!, $perPage: Int!, $type: MediaType!, $format: MediaFormat, $country: CountryCode, $sort: [MediaSort]!) {
+            Page(page: $page, perPage: $perPage) {
+                pageInfo { total currentPage hasNextPage }
+                media(type: $type, format: $format, countryOfOrigin: $country, sort: $sort) { ${WORK_FIELDS} }
+            }
+        }
+    `, {
+        page: pageNumber, perPage, type: requestedType,
+        ...(formatFilters.format ? { format: formatFilters.format } : {}),
+        ...(formatFilters.countryOfOrigin ? { country: formatFilters.countryOfOrigin } : {}),
+        sort: [sort]
+    });
+    return mapWorkPage(payload, pageNumber);
+    });
+}
+
+export const fetchPopularWorks = (type: WorkType, page = 1, format?: WorkFormat) => fetchAniListRanked(type, page, 'POPULARITY_DESC', format);
+export const fetchTrendingWorks = (type: WorkType, page = 1) => fetchAniListRanked(type, page, 'TRENDING_DESC');
 
 function getCurrentSeason() {
     const month = new Date().getMonth() + 1;
@@ -341,6 +589,7 @@ const DETAIL_QUERY = `
         coverImage { large medium }
         description(asHtml: false)
         episodes
+        duration
         averageScore
         genres
         status
@@ -392,16 +641,22 @@ const RELATIONS_QUERY = `
     }
 `;
 
-export async function fetchAnimeRelations(id: string) {
+async function fetchAnimeRelationsPayload(id: string) {
     return getCachedOrFetch(`anime-${id}-relations`, DETAIL_CACHE_TTL_MS, async () => {
         const payload = await requestAniList<any>(RELATIONS_QUERY, { id: Number(id) });
-
-        if (!payload?.Media) {
-            throw new UpstreamApiError('Anime relations were not found in AniList', 404);
-        }
-
-        return mapAniListRelationsResponse({ Media: payload.Media });
+        if (!payload?.Media) throw new UpstreamApiError('Anime relations were not found in AniList', 404);
+        return payload;
     });
+}
+
+export async function fetchAnimeRelations(id: string) {
+    const payload = await fetchAnimeRelationsPayload(id);
+    return mapAniListRelationsResponse(payload);
+}
+
+export async function fetchWorkRelations(id: string): Promise<WorkRelation[]> {
+    const payload = await fetchAnimeRelationsPayload(id);
+    return mapAniListWorkRelationsResponse(payload);
 }
 
 const RECOMMENDATIONS_QUERY = `

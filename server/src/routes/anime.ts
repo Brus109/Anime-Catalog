@@ -1,13 +1,21 @@
-import  express  from "express";
-import { getPopularAnime, getSeasonAnime, getUpcomingAnime, getAnimeById, getAnimeRecommendations, getAnimeRelations, searchAnimeTitles } from '../controllers/animeController';
+import express, { Router } from 'express';
+import { createAnimeController } from '../controllers/animeController';
+import { activeCatalogProvider } from '../providers/activeCatalogProvider';
+import { CatalogProvider } from '../providers/catalogProvider';
 
-const router = express.Router();
-router.get('/popular', getPopularAnime);
-router.get('/season', getSeasonAnime);
-router.get('/upcoming', getUpcomingAnime);
-router.get('/search', searchAnimeTitles);
-router.get('/anime/:id/recommendations', getAnimeRecommendations);
-router.get('/anime/:id/relations', getAnimeRelations);
-router.get('/anime/:id', getAnimeById);
+export function createAnimeRouter(provider: CatalogProvider = activeCatalogProvider): Router {
+    const router = express.Router();
+    const controller = createAnimeController(provider);
 
-export default router;
+    router.get('/popular', controller.getPopularAnime);
+    router.get('/season', controller.getSeasonAnime);
+    router.get('/upcoming', controller.getUpcomingAnime);
+    router.get('/search', controller.searchAnimeTitles);
+    router.get('/anime/:id/recommendations', controller.getAnimeRecommendations);
+    router.get('/anime/:id/relations', controller.getAnimeRelations);
+    router.get('/anime/:id', controller.getAnimeById);
+
+    return router;
+}
+
+export default createAnimeRouter();

@@ -5,6 +5,7 @@ export type Anime = {
   image: string;
   synopsis?: string;
   episodes?: number;
+  duration?: number | null;
   score?: number;
   genres?: string[];
   status?: string | null;

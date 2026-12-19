@@ -4,3 +4,10 @@
 node_modules/
 package.json
 package-lock.json
+!/package.json
+!/package-lock.json
+**/.env
+**/.env.*.local
+# Preserve local browser-test artifacts from the retired E2E phase; no runner consumes them.
+playwright-report/
+test-results/

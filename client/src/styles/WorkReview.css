@@ -1,0 +1,25 @@
+.work-review-panel { margin-top: 1rem; min-width: 0; }
+.work-review-panel h2 { margin: .25rem 0 .8rem; }
+.work-review-note, .work-review-empty p { color: var(--muted); font-size: .9rem; }
+.work-review-empty { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.work-review-empty p { margin: 0; }
+.work-review-form { display: grid; gap: .65rem; }
+.work-review-form > label { color: var(--muted-bright); font-weight: 650; }
+.work-review-form textarea { width: 100%; min-height: 140px; resize: vertical; border: 1px solid var(--line-strong); border-radius: 12px; padding: .8rem; color: var(--paper); background: rgba(8,11,18,.72); line-height: 1.55; }
+.work-review-form-meta, .work-review-entry-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; color: var(--muted); font-size: .82rem; }
+.work-review-spoilers { display: inline-flex; align-items: center; gap: .45rem; color: var(--muted-bright); }
+.work-review-spoilers input { accent-color: var(--accent); }
+.work-review-actions, .work-review-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-top: .85rem; }
+.work-review-confirm { padding: .7rem; border: 1px solid var(--line); border-radius: 12px; }
+.work-review-button, .work-review-reveal { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; border: 1px solid rgba(242,119,92,.5); border-radius: 10px; padding: .5rem .8rem; color: var(--paper); background: rgba(242,119,92,.13); cursor: pointer; font-weight: 650; text-decoration: none; }
+.work-review-button:hover, .work-review-reveal:hover { background: rgba(242,119,92,.22); }
+.work-review-button.secondary { border-color: var(--line-strong); background: rgba(255,255,255,.04); }
+.work-review-button.danger { border-color: rgba(255,110,110,.4); color: #ffc1b8; background: rgba(180,50,50,.13); }
+.work-review-button:disabled { opacity: .58; cursor: wait; }
+.work-review-entry { min-width: 0; }
+.work-review-entry-meta time { color: var(--muted); }
+.work-review-spoiler-tag { border-radius: 999px; padding: .2rem .55rem; color: #ffd59a; background: rgba(210,145,48,.14); font-size: .75rem; }
+.work-review-body { margin: .8rem 0 0; color: var(--muted-bright); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.work-review-error { margin: .6rem 0; color: #ffb4a8 !important; }
+@media (max-width: 520px) { .work-review-actions > button, .work-review-actions > a { flex: 1 1 auto; } .work-review-empty { align-items: stretch; flex-direction: column; } .work-review-empty > * { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .work-review-button, .work-review-reveal { transition: none; } }

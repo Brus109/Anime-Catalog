@@ -31,13 +31,11 @@ a { color: inherit; }
 #root { min-height: 100dvh; }
 
 .scroll-reveal {
-  opacity: 0;
-  transform: translate3d(0, 42px, 0) scale(0.975);
-  transition: opacity 700ms var(--ease-out), transform 800ms var(--ease-out);
-  transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, transform;
+  opacity: 1;
+  transform: none;
 }
-.scroll-reveal.is-revealed { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+.scroll-reveal.is-revealed { animation: scroll-reveal-enter 800ms var(--ease-out) both; animation-delay: var(--reveal-delay, 0ms); }
+@keyframes scroll-reveal-enter { from { opacity: 0; transform: translate3d(0, 42px, 0) scale(0.975); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
 
 .route-stage { min-height: 1px; animation: route-enter 520ms var(--ease-out) both; }
 .route-stage.route-stage-pop { animation-name: route-return; }
@@ -54,7 +52,7 @@ html.has-view-transitions .route-stage.route-stage-pop { animation: route-return
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-  .scroll-reveal { opacity: 1 !important; transform: none !important; will-change: auto; }
+  .scroll-reveal, .scroll-reveal.is-revealed { opacity: 1; transform: none; animation: none !important; }
   .route-stage, html.has-view-transitions .route-stage.route-stage-pop { animation: none !important; }
   ::view-transition-group(*), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.01ms !important; }
 }

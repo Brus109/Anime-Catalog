@@ -49,6 +49,8 @@
     display: block;
 }
 
+.detail-poster-fallback { display: grid; width: 100%; height: 100%; min-height: 360px; place-items: center; padding: 1rem; color: rgba(255,255,255,.62); font-size: .85rem; text-align: center; background: radial-gradient(circle at 50% 35%, rgba(45,212,191,.14), transparent 45%), linear-gradient(145deg, rgba(15,23,42,.85), rgba(8,11,18,.96)); }
+
 .detail-copy-column {
     min-width: 0;
     display: flex;
@@ -130,6 +132,9 @@
     color: #99f6e4;
     font-size: 0.88rem;
 }
+
+.detail-library-action-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.65rem; margin-top: 1rem; }
+.detail-library-action-row > .work-library-actions { width: 100%; margin-top: 0; }
 
 .library-modal-backdrop {
     position: fixed;

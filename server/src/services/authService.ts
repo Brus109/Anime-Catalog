@@ -4,10 +4,14 @@ import jwt from "jsonwebtoken";
 import path from "path";
 import { randomUUID } from "crypto";
 import { createPool, ResultSetHeader, RowDataPacket } from "mysql2/promise";
+import { getMysqlServerAuthOptions } from "../db/mysqlServerAuthOptions";
+import { getIsolatedDevelopmentConfig } from "../db/isolatedDevelopmentConfig";
 
 dotenv.config({ path: path.resolve(process.cwd(), ".env") });
 
 const jwtSecret = process.env.JWT_SECRET;
+
+if (process.env.ANIMEREP_ISOLATED_DEV === 'true') getIsolatedDevelopmentConfig(process.env);
 
 if (!jwtSecret) {
     throw new Error("JWT_SECRET debe estar definido en el entorno.");
@@ -19,6 +23,7 @@ export const dbPool = createPool({
     user: process.env.MYSQL_USER || "root",
     password: process.env.MYSQL_PASSWORD || "",
     database: process.env.MYSQL_DATABASE || "anime_catalog",
+    ...getMysqlServerAuthOptions(process.env),
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0

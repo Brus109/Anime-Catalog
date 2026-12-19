@@ -1,28 +1,37 @@
-.carousel-section { margin: 0 auto 3rem; }
+.carousel-section { margin: 0 auto 2.5rem; }
 .carousel-header { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
 .carousel-kicker { display: block; margin-bottom: 0.35rem; color: var(--accent-soft); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; }
 .carousel-header h2 { margin: 0; color: var(--paper); font-size: clamp(1.6rem, 3.3vw, 2.35rem); line-height: 1; letter-spacing: -0.06em; }
 .carousel-header p { max-width: 34ch; margin: 0; color: var(--muted); font-size: 0.82rem; line-height: 1.5; text-align: right; }
 .carousel-section .swiper-button-next, .carousel-section .swiper-button-prev { width: 34px; height: 34px; border: 1px solid var(--line-strong); border-radius: 9px; background: rgba(8,11,18,0.85); color: var(--paper); }
 .carousel-section .swiper-button-next::after, .carousel-section .swiper-button-prev::after { font-size: 0.72rem; font-weight: 700; }
+.carousel-section .swiper { width: 100%; max-width: 100%; overflow: hidden; padding: 0.35rem 0 0.8rem; }
+.carousel-section .swiper-wrapper { flex-direction: row; align-items: stretch; }
+.carousel-section .swiper-slide { flex: 0 0 clamp(170px, 14vw, 200px); width: clamp(170px, 14vw, 200px); max-width: 200px; height: auto; min-width: 0; }
 .carousel-empty-state { padding: 1.2rem; border: 1px dashed var(--line-strong); background: rgba(255,255,255,0.025); color: var(--muted-bright); }
 .carousel-empty-state strong { display: block; margin-bottom: 0.35rem; color: var(--paper); font-size: 0.9rem; }
 .carousel-empty-state p { margin: 0; font-size: 0.82rem; }
-.slideCard { position: relative; display: block; height: 330px; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--ink-850); text-decoration: none; box-shadow: 0 16px 34px rgba(0,0,0,0.2); transition: transform 260ms var(--ease-out), border-color 260ms ease, box-shadow 260ms ease; }
-.slideCard:hover { transform: translateY(-5px); border-color: rgba(242,119,92,0.48); box-shadow: 0 24px 45px rgba(0,0,0,0.34); }
+.slideCard { position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: var(--ink-850); text-decoration: none; box-shadow: 0 12px 27px rgba(0,0,0,0.18); transition: transform 240ms var(--ease-out), border-color 240ms ease, box-shadow 240ms ease; }
+.slideCard:hover { transform: translateY(-3px); border-color: rgba(242,119,92,0.48); box-shadow: 0 17px 32px rgba(0,0,0,0.28); }
 .imageWrapper { position: relative; height: 100%; }
-.slideCard img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform 500ms var(--ease-out), filter 300ms ease; }
-.slideCard:hover img { transform: scale(1.06); filter: saturate(1.08); }
+.carousel-image-fallback { display: grid; width: 100%; height: 100%; place-items: center; background: radial-gradient(circle at 50% 35%, rgba(242,119,92,.18), transparent 45%), linear-gradient(145deg, var(--ink-800), var(--ink-950)); color: var(--muted); font: 700 .75rem "Space Grotesk", sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+.slideCard img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 22%; transition: transform 420ms var(--ease-out), filter 280ms ease; }
+.slideCard:hover img { transform: scale(1.035); filter: saturate(1.04); }
 .gradientOverlay { position: absolute; inset: 30% 0 0; background: linear-gradient(0deg, rgba(8,11,18,0.98), rgba(8,11,18,0.25), transparent); pointer-events: none; }
-.cardMeta { position: absolute; right: 0.85rem; bottom: 0.85rem; left: 0.85rem; z-index: 2; transform: translateY(5px); transition: transform 260ms var(--ease-out); }
-.slideCard:hover .cardMeta { transform: translateY(0); }
-.cardTag { display: inline-block; padding: 0.24rem 0.45rem; border-left: 2px solid var(--accent); color: var(--accent-soft); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; }
-.cardMeta h3 { display: -webkit-box; overflow: hidden; margin: 0.55rem 0 0.35rem; color: var(--paper); font-size: 1.08rem; line-height: 1.05; letter-spacing: -0.04em; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.cardMeta p { display: -webkit-box; overflow: hidden; margin: 0; color: var(--muted-bright); font-size: 0.74rem; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.carousel-section .carousel-header > * { opacity: 0; transform: translateY(20px); transition: opacity 550ms var(--ease-out), transform 650ms var(--ease-out); }
-.carousel-section.is-revealed .carousel-header > * { opacity: 1; transform: translateY(0); }
-.carousel-section.is-revealed .carousel-header > *:nth-child(2) { transition-delay: 110ms; }
-.carousel-section .swiper-slide { opacity: 0; transform: translate3d(0, 34px, 0) scale(0.96); }
+.cardMeta { position: absolute; right: 0.62rem; bottom: 0.65rem; left: 0.62rem; z-index: 2; }
+.cardTag { display: inline-block; padding: 0.2rem 0.38rem; border-left: 2px solid var(--accent); color: var(--accent-soft); font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.cardMeta h3 { display: -webkit-box; overflow: hidden; margin: 0.42rem 0 0.42rem; color: var(--paper); font-size: clamp(0.78rem, 1vw, 0.98rem); line-height: 1.13; letter-spacing: -0.025em; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow-wrap: anywhere; }
+.poster-card-facts { display: flex; flex-wrap: wrap; gap: 0.25rem 0.38rem; color: rgba(244,246,250,.82); font-size: clamp(0.58rem, .72vw, .68rem); line-height: 1.35; }
+.poster-card-facts span { padding: 0.16rem 0.28rem; border: 1px solid rgba(255,255,255,.12); border-radius: 5px; background: rgba(8,11,18,.62); }
+.poster-card-facts .poster-card-score { color: var(--accent-soft); }
+.poster-card-facts .poster-card-format { border-color: rgba(242,119,92,.32); color: var(--accent-soft); }
+.carousel-section .carousel-header > *, .carousel-section .swiper-slide { opacity: 1; transform: none; }
+.carousel-section.is-revealed .carousel-header > * { animation: anime-header-enter 550ms var(--ease-out) both; }
+.carousel-section.is-revealed .carousel-header > *:nth-child(2) { animation-delay: 110ms; }
 .carousel-section.is-revealed .swiper-slide { animation: anime-card-enter 650ms var(--ease-out) both; animation-delay: calc(min(var(--card-index, 0), 7) * 65ms); }
-@keyframes anime-card-enter { to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
-@media (max-width: 650px) { .carousel-header { display: block; } .carousel-header p { margin-top: 0.5rem; text-align: left; } .slideCard { height: 300px; } }
+@keyframes anime-header-enter { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes anime-card-enter { from { opacity: 0; transform: translate3d(0, 34px, 0) scale(0.96); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+@media (max-width: 900px) { .carousel-section .swiper-slide { flex-basis: clamp(170px, 23vw, 185px); width: clamp(170px, 23vw, 185px); max-width: 185px; } }
+@media (max-width: 650px) { .carousel-header { display: block; } .carousel-header p { margin-top: 0.5rem; text-align: left; } .carousel-section .swiper-slide { flex-basis: clamp(150px, 44vw, 170px); width: clamp(150px, 44vw, 170px); max-width: 170px; } }
+@media (max-width: 420px) { .carousel-section .swiper-button-next, .carousel-section .swiper-button-prev { display: none; } .cardMeta { right: .48rem; bottom: .48rem; left: .48rem; } }
+@media (prefers-reduced-motion: reduce) { .slideCard, .slideCard img { transition: none; } .carousel-section .swiper-slide { animation: none !important; opacity: 1; transform: none; } }

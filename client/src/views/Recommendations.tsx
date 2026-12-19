@@ -5,6 +5,7 @@ import Loading from "../components/Loading";
 import ScrollReveal from "../components/ScrollReveal";
 import { prepareAnimeCoverTransition } from "../utils/animeTransitions";
 import { fetchJsonCached } from "../utils/apiCache";
+import API_BASE_URL from "../utils/apiBaseUrl";
 import "../styles/Recommendations.css";
 
 type AnimeSource = Pick<Anime, "id" | "title" | "image">;
@@ -33,7 +34,7 @@ function Recommendations() {
                 setIsBootLoading(true);
                 setError("");
 
-                const popularRes = await fetch("http://localhost:5000/api/popular");
+                const popularRes = await fetch(`${API_BASE_URL}/popular`);
                 const popularData = popularRes.ok ? await popularRes.json() : [];
                 const normalizedQuickPicks = Array.isArray(popularData) ? popularData.slice(0, 6) : [];
 
@@ -79,7 +80,7 @@ function Recommendations() {
 
         const loadSelectedAnime = async () => {
             try {
-                const res = await fetch(`http://localhost:5000/api/anime/${animeIdFromQuery}`, {
+                const res = await fetch(`${API_BASE_URL}/anime/${animeIdFromQuery}`, {
                     signal: controller.signal
                 });
 
@@ -121,7 +122,7 @@ function Recommendations() {
                 setRecommendations([]);
 
                 const data = await fetchJsonCached<AnimeRecommendation[]>(
-                    `http://localhost:5000/api/anime/${selectedAnimeId}/recommendations`,
+                    `${API_BASE_URL}/anime/${selectedAnimeId}/recommendations`,
                     `recommendations-${selectedAnimeId}`,
                     5 * 60 * 1000
                 );
@@ -162,7 +163,7 @@ function Recommendations() {
                 setSearchError("");
 
                 const data = await fetchJsonCached<AnimeSource[]>(
-                    `http://localhost:5000/api/search?q=${encodeURIComponent(searchQuery)}`,
+                    `${API_BASE_URL}/search?q=${encodeURIComponent(searchQuery)}`,
                     `search-${searchQuery.trim().toLowerCase()}`,
                     30 * 1000,
                     controller.signal

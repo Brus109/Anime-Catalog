@@ -1,0 +1,18 @@
+.personal-rating{display:inline-flex;align-items:center;gap:8px;min-width:0;position:relative}
+.personal-rating-caption{color:var(--text-muted,#a3aab5);font-size:.82rem}
+.personal-rating-trigger{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 10px;border:1px solid rgba(246,190,78,.32);border-radius:9px;background:rgba(246,190,78,.08);color:#f2ca72;font:inherit;font-size:.82rem;font-weight:650;white-space:nowrap;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.personal-rating-trigger:hover:not(:disabled){background:rgba(246,190,78,.15);border-color:rgba(246,190,78,.6);transform:translateY(-1px)}
+.personal-rating-trigger:focus-visible,.personal-rating-popover button:focus-visible{outline:2px solid #f2ca72;outline-offset:2px}
+.personal-rating-trigger:disabled{opacity:.58;cursor:wait}
+.personal-rating-popover{position:fixed;z-index:10000;width:222px;max-height:min(380px,calc(100dvh - 16px));overflow:auto;padding:12px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:#171b23;box-shadow:0 18px 48px #0009;color:#f3f4f6;animation:rating-pop-in .15s ease-out}
+.personal-rating-popover>strong{display:block;margin:0 0 8px;font-size:.85rem}
+.personal-rating-options{display:grid;gap:2px}
+.personal-rating-options button,.personal-rating-clear{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border:0;border-radius:7px;background:transparent;color:inherit;text-align:left;font:inherit;font-size:.82rem;cursor:pointer}
+.personal-rating-options button span:first-child{display:grid;place-items:center;width:24px;height:24px;border-radius:6px;background:#ffffff0b;color:#f2ca72;font-weight:700}
+.personal-rating-options button[aria-pressed=true]{background:#f2ca7218}
+.personal-rating-options button:hover:not(:disabled),.personal-rating-clear:hover:not(:disabled){background:#ffffff12}
+.personal-rating-clear{margin-top:6px;border-top:1px solid #ffffff18;border-radius:0;padding-top:10px;color:#c8cbd1}
+.personal-rating-error{display:block;margin-top:8px;color:#ff9b9b;font-size:.75rem}
+.personal-rating-detail{flex-wrap:wrap}
+@keyframes rating-pop-in{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.personal-rating-trigger,.personal-rating-popover{transition:none;animation:none}}

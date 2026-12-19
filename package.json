@@ -1,0 +1,11 @@
+{
+  "name": "animerep-test-tools",
+  "private": true,
+  "scripts": {
+    "test:backend": "npm --prefix server test",
+    "test:frontend": "node scripts/run-client-tests.cjs",
+    "build:backend": "npm --prefix server run build",
+    "build:frontend": "npm --prefix client run build",
+    "test:all": "npm run test:backend && npm run test:frontend && npm run build:backend && npm run build:frontend"
+  }
+}

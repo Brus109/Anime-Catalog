@@ -3,13 +3,16 @@ import { useEffect } from "react";
 import Navbar from './components/navbar';
 import Home from './views/Home';
 import AnimeDetail from './views/AnimeDetail';
+import WorkDetail from './views/WorkDetail';
 import './App.css'
 import Login from './views/Login';
 import SignUP from './views/SignUp';
 import Recommendations from './views/Recommendations';
 import Search from './views/Search';
 import Library from './views/Library';
+import CatalogPage from './views/CatalogPage';
 import { RouteTransition, ScrollPositionManager } from "./components/RouteTransition";
+import { LibraryProvider } from "./hooks/useLibrary";
 
 function AnimatedAppRoutes() {
   const location = useLocation();
@@ -20,7 +23,10 @@ function AnimatedAppRoutes() {
       <RouteTransition>
         <Routes location={location}>
           <Route path="/" element={<Home/>}/>
+          <Route path="/anime" element={<CatalogPage type="ANIME"/>}/>
+          <Route path="/manga" element={<CatalogPage type="MANGA"/>}/>
           <Route path="/anime/:id" element={<AnimeDetail/>}/>
+          <Route path="/works/:provider/:type/:id" element={<WorkDetail/>}/>
           <Route path="/recommendations" element={<Recommendations/>}/>
           <Route path="/search" element={<Search/>}/>
           <Route path="/library" element={<Library/>}/>
@@ -42,8 +48,10 @@ function App() {
 
   return(
     <Router>
-      <Navbar />
-      <AnimatedAppRoutes />
+      <LibraryProvider>
+        <Navbar />
+        <AnimatedAppRoutes />
+      </LibraryProvider>
     </Router>
   );
 };

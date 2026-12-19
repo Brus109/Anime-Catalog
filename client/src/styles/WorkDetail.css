@@ -1,0 +1,61 @@
+.work-detail-page { overflow: clip; }
+.work-detail-hero { min-height: 460px; grid-template-columns: minmax(220px, 310px) minmax(0, 1fr); align-items: center; }
+.work-detail-hero::before { transform: translateY(var(--work-parallax-y, 0px)) scale(1.06); }
+.work-detail-poster-frame { width: min(100%, 290px); aspect-ratio: 2 / 3; justify-self: center; }
+.work-detail-poster { object-fit: contain; background: rgba(7, 10, 16, 0.38); }
+.work-detail-poster-frame.is-empty { display: grid; place-items: center; min-height: 300px; padding: 1rem; color: var(--muted); background: radial-gradient(circle at 50% 30%, rgba(242,119,92,0.14), transparent 45%), var(--ink-850); text-align: center; }
+.work-detail-poster-frame.is-empty::before { content: ""; position: absolute; inset: 0; background: linear-gradient(150deg, transparent, rgba(255,255,255,0.025)); }
+.work-detail-poster-frame.is-empty span { position: relative; }
+.work-detail-copy { align-items: flex-start; }
+.work-detail-alternatives { max-width: 70ch; margin: 0.65rem 0 0; color: var(--muted-bright); line-height: 1.65; }
+.work-detail-alternatives span { display: block; margin-bottom: 0.2rem; color: var(--muted); font-size: 0.78rem; }
+.work-detail-facts { width: 100%; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); margin-top: 1.25rem; }
+.work-detail-future-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 1.2rem; }
+.work-detail-future-actions span { padding: 0.42rem 0.62rem; border: 1px dashed var(--line-strong); border-radius: 7px; color: var(--muted); font-size: 0.72rem; }
+.work-detail-content { align-items: start; }
+.work-detail-sidebar { align-content: start; }
+.work-detail-related-section { margin-top: 1.5rem; }
+.work-detail-related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 0.8rem; }
+.work-detail-related-card { position: relative; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 0.85rem; min-width: 0; min-height: 116px; padding: 0.65rem; overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: rgba(255,255,255,0.035); transition: transform 220ms var(--ease-out), border-color 220ms ease, background 220ms ease; }
+.work-detail-related-section.is-revealed .work-detail-related-card { animation: work-related-enter 650ms var(--ease-out) both; animation-delay: calc(var(--relation-index, 0) * 45ms); }
+.work-detail-related-card:hover { transform: translateY(-3px); border-color: rgba(242,119,92,0.5); background: rgba(242,119,92,0.07); }
+.work-detail-related-card > img, .work-detail-related-fallback { width: 76px; height: 102px; border-radius: 8px; object-fit: cover; background: linear-gradient(145deg, var(--ink-800), var(--ink-950)); }
+.work-detail-related-fallback { display: grid; place-items: center; color: var(--muted); font-family: "Space Grotesk", sans-serif; }
+.work-detail-related-copy { min-width: 0; align-self: center; }
+.work-detail-related-copy > span, .work-detail-related-copy > small { display: block; overflow: hidden; color: var(--accent-soft); font-size: 0.67rem; letter-spacing: 0.065em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.work-detail-related-copy > small { margin-top: 0.28rem; color: var(--muted); }
+.work-detail-related-copy h3 { display: -webkit-box; overflow: hidden; margin: 0.38rem 0; color: var(--paper); font-size: 0.9rem; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.work-detail-related-copy p { margin: 0; color: var(--muted); font-size: 0.72rem; }
+.work-detail-card-link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.work-detail-card-link:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: -3px; }
+.work-detail-back { display: inline-flex; margin-top: 1.3rem; color: var(--accent-soft); font-weight: 700; text-decoration: none; }
+.work-detail-back:hover { color: var(--paper); }
+.work-detail-skeleton-hero { display: grid; grid-template-columns: minmax(220px, 310px) minmax(0, 1fr); gap: 1.5rem; min-height: 440px; padding: 1.5rem; border: 1px solid var(--line); border-radius: 22px; background: var(--ink-850); }
+.work-detail-skeleton-hero > div, .work-detail-skeleton-hero i, .work-detail-skeleton-panels i { display: block; border-radius: 12px; background: linear-gradient(105deg, rgba(255,255,255,0.025) 35%, rgba(255,255,255,0.085) 50%, rgba(255,255,255,0.025) 65%); background-size: 220% 100%; animation: work-detail-shimmer 1.5s linear infinite; }
+.work-detail-skeleton-hero > div { width: min(100%, 290px); aspect-ratio: 2 / 3; }
+.work-detail-skeleton-hero section { display: grid; align-content: center; gap: 1rem; }
+.work-detail-skeleton-hero i { height: 28px; }
+.work-detail-skeleton-hero i:nth-child(2) { width: 75%; height: 70px; }
+.work-detail-skeleton-hero i:nth-child(3) { width: 55%; }
+.work-detail-skeleton-hero i:nth-child(4) { width: 90%; height: 100px; }
+.work-detail-skeleton-panels { display: grid; grid-template-columns: 1fr 0.7fr; gap: 1rem; margin-top: 1rem; }
+.work-detail-skeleton-panels i { height: 190px; border: 1px solid var(--line); }
+@keyframes work-detail-shimmer { to { background-position: -220% 0; } }
+@keyframes work-related-enter { from { opacity: 0; transform: translateY(18px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (max-width: 760px) {
+    .work-detail-hero, .work-detail-skeleton-hero { grid-template-columns: 1fr; }
+    .work-detail-poster-frame { width: min(62%, 270px); }
+    .work-detail-copy { align-items: center; text-align: center; }
+    .work-detail-copy .detail-chip-row { justify-content: center; }
+    .work-detail-future-actions { justify-content: center; }
+    .work-detail-skeleton-hero > div { width: min(62%, 270px); justify-self: center; }
+    .work-detail-skeleton-hero section { width: 100%; }
+}
+@media (max-width: 520px) {
+    .work-detail-related-grid { grid-template-columns: 1fr; }
+    .work-detail-skeleton-panels { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .work-detail-related-card, .work-detail-skeleton-hero > div, .work-detail-skeleton-hero i, .work-detail-skeleton-panels i { animation: none; transition: none; }
+    .work-detail-hero::before { transform: none; }
+}

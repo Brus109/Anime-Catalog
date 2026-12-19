@@ -1,0 +1,2 @@
+ALTER TABLE library_entries
+    ADD COLUMN is_favorite BOOLEAN NOT NULL DEFAULT FALSE;
